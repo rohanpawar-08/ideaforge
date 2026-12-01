@@ -1,8 +1,8 @@
 import React from 'react'
 
-// Lightweight inline SVG icon system (stroke-based, inherits currentColor)
+// Lightweight inline SVG icon system (2px rounded stroke, inherits currentColor)
 // Used uniformly across the app so no section relies on emoji-as-icon.
-export function Icon({ name, size = 16, className = '' }) {
+export function Icon({ name, size = 16, className = '', ...rest }) {
   const iconPaths = {
     zap: 'M13 2L3 14h9l-1 8 10-12h-9l1-8z',
     bulb: 'M9 18h6M10 22h4M15.09 14c.18-.98.65-1.74 1.41-2.5A4.65 4.65 0 0 0 18 8 6 6 0 0 0 6 8c0 1 .23 2.23 1.5 3.5A4.61 4.61 0 0 1 8.91 14',
@@ -38,6 +38,7 @@ export function Icon({ name, size = 16, className = '' }) {
       'M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0zM12 9v4M12 17h.01',
     chevronDown: 'M6 9l6 6 6-6',
     chevronUp: 'M18 15l-6-6-6 6',
+    chevronRight: 'M9 18l6-6-6-6',
     key: 'm15.5 7.5 2.5 2.5m-3-1 2 2m-3.5-3.5 2 2M21 2l-9.6 9.6a5 5 0 1 0 4.2 4.2L21 10.4V2z',
     trash: 'M3 6h18M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2',
     eye: 'M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8zM12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
@@ -45,6 +46,20 @@ export function Icon({ name, size = 16, className = '' }) {
       'M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24M1 1l22 22',
     shield: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
     arrowLeft: 'M19 12H5M12 19l-7-7 7-7',
+    arrowRight: 'M5 12h14M12 5l7 7-7 7',
+    menu: 'M3 12h18M3 6h18M3 18h18',
+    x: 'M18 6L6 18M6 6l12 12',
+    plus: 'M12 5v14M5 12h14',
+    externalLink: 'M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3',
+    terminal: 'M4 17l6-6-6-6M12 19h8',
+    code: 'M16 18l6-6-6-6M8 6l-6 6 6 6',
+    layers: 'M12 2L2 7l10 5 10-5-10-5zM2 17l10 5 10-5M2 12l10 5 10-5',
+    checkCircle: 'M22 11.08V12a10 10 0 1 1-5.93-9.14M22 4L12 14.01l-3-3',
+    circle: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20',
+    sliders: 'M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6',
+    compass: 'M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z',
+    list: 'M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01',
+    anvil: 'M3 7h14l-1.5 4H7.5L6 15h12l2 4H4l1-4M17 7c2 0 4 1.2 4 2.5S19 12 17 12',
   }
 
   const pathData = iconPaths[name] || iconPaths.sparkles
@@ -61,6 +76,7 @@ export function Icon({ name, size = 16, className = '' }) {
       strokeLinejoin="round"
       aria-hidden="true"
       focusable="false"
+      {...rest}
     >
       <path d={pathData} />
     </svg>

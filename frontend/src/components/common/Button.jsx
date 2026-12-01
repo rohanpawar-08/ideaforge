@@ -1,4 +1,5 @@
 import React from 'react'
+import '../../styles/components/Button.css'
 
 export function Button({
   children,
@@ -15,9 +16,9 @@ export function Button({
   'aria-label': ariaLabel,
   ...rest
 }) {
-  const variantClass = variant ? `btn-${variant}` : ''
-  const sizeClass = size ? `btn-${size}` : ''
-  const combinedClass = `${variantClass} ${sizeClass} ${className}`.trim()
+  const variantClass = variant ? `if-btn--${variant}` : 'if-btn--secondary'
+  const sizeClass = size ? `if-btn--${size}` : ''
+  const combinedClass = `if-btn ${variantClass} ${sizeClass} ${className}`.trim()
 
   return (
     <button
@@ -32,7 +33,7 @@ export function Button({
     >
       {loading ? (
         <>
-          <span className="btn-spinner" aria-hidden="true"></span>
+          <span className="if-btn__spinner" aria-hidden="true"></span>
           <span>{children}</span>
         </>
       ) : (

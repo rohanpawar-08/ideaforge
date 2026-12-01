@@ -11,11 +11,11 @@ export function useTheme() {
       console.warn(e)
     }
     if (typeof window !== 'undefined' && window.matchMedia) {
-      return window.matchMedia('(prefers-color-scheme: dark)').matches
-        ? 'dark'
-        : 'light'
+      return window.matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'dark'
     }
-    return 'light'
+    return 'dark'
   })
 
   // Synchronize document data-theme attribute and localStorage on theme change

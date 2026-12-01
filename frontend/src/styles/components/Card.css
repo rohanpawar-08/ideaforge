@@ -1,0 +1,16 @@
+.if-card {
+  background-color: var(--s1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 24px;
+  color: var(--tx);
+}
+
+.if-card--interactive {
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.if-card--interactive:hover {
+  border-color: var(--ac);
+}

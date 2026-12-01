@@ -1,8 +1,10 @@
 import React from 'react'
+import '../../styles/components/Card.css'
 
 export function Card({
   children,
   className = '',
+  interactive = false,
   id,
   onClick,
   tabIndex,
@@ -10,10 +12,11 @@ export function Card({
   onKeyDown,
   ...rest
 }) {
+  const interactiveClass = interactive || onClick ? 'if-card--interactive' : ''
   return (
     <div
       id={id}
-      className={`card ${className}`.trim()}
+      className={`if-card ${interactiveClass} ${className}`.trim()}
       onClick={onClick}
       tabIndex={tabIndex}
       role={role}
