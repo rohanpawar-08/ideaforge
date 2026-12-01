@@ -18,6 +18,7 @@ import {
   applyRoadmapChange,
   compareIdeas,
   generateViva,
+  getAIUsage,
 } from './services/api'
 import { downloadRoadmapPdf } from './utils/exportPdf'
 import { downloadRoadmapReadme } from './utils/generateReadme'
@@ -64,10 +65,22 @@ function App() {
   const [regeneratingSection, setRegeneratingSection] = useState({})
   const [regenerateError, setRegenerateError] = useState(null)
 
-  // History states
+  // History & Usage states
   const [historyRoadmaps, setHistoryRoadmaps] = useState([])
   const [isLoadingHistory, setIsLoadingHistory] = useState(false)
   const [historyError, setHistoryError] = useState(null)
+  const [aiUsage, setAiUsage] = useState(null)
+  const [experienceLevel, setExperienceLevel] = useState(() => {
+    try {
+      const saved = localStorage.getItem('ideaforge_experience_level')
+      if (saved === 'beginner' || saved === 'intermediate' || saved === 'advanced') {
+        return saved
+      }
+    } catch {
+      // ignore storage errors
+    }
+    return 'intermediate'
+  })
 
   // Idea comparison states
   const [generatorMode, setGeneratorMode] = useState('single') // 'single' | 'compare'
@@ -111,9 +124,38 @@ function App() {
     })
   }, [rawLogout, progress])
 
-  // Restore active roadmap from localStorage if authenticated
+  // Persist experience level selection
   useEffect(() => {
+    try {
+      localStorage.setItem('ideaforge_experience_level', experienceLevel)
+    } catch {
+      // ignore storage errors
+    }
+  }, [experienceLevel])
+
+  const refreshAIUsage = useCallback(async () => {
     if (!token) return
+    try {
+      const data = await getAIUsage(token, handleLogout)
+      setAiUsage(data)
+    } catch {
+      // non-fatal for sidebar widget
+    }
+  }, [token, handleLogout])
+
+  // Restore active roadmap & load sidebar usage / latest project if authenticated
+  useEffect(() => {
+    if (!token) {
+      setAiUsage(null)
+      return
+    }
+    refreshAIUsage()
+    getRoadmaps(token, handleLogout)
+      .then((data) => {
+        if (Array.isArray(data)) setHistoryRoadmaps(data)
+      })
+      .catch(() => {})
+
     try {
       const savedRoadmap = localStorage.getItem('ideaforge_active_roadmap')
       const savedRoadmapId = localStorage.getItem('ideaforge_active_roadmap_id')
@@ -126,7 +168,7 @@ function App() {
     } catch (err) {
       console.warn('Could not restore active roadmap from localStorage:', err)
     }
-  }, [token])
+  }, [token, refreshAIUsage, handleLogout])
 
   // Reset to initial generator state
   const handleReset = () => {
@@ -246,6 +288,7 @@ function App() {
       setError('Something went wrong — please try again.')
     } finally {
       setIsLoading(false)
+      refreshAIUsage()
     }
   }
 
@@ -367,6 +410,7 @@ function App() {
       setCompareError('Failed to compare ideas. Please check your connection and try again.')
     } finally {
       setIsComparing(false)
+      refreshAIUsage()
     }
   }
 
@@ -406,6 +450,7 @@ function App() {
       setRoadmapChatError('Could not process your question. Please try again.')
     } finally {
       setIsAskingRoadmap(false)
+      refreshAIUsage()
     }
   }
 
@@ -541,6 +586,13 @@ function App() {
     setView('account')
   }
 
+  const handleOpenCompare = () => {
+    setView('generator')
+    setHasStarted(false)
+    setRoadmap(null)
+    setGeneratorMode('compare')
+  }
+
   const isShowingRoadmap =
     (view === 'generator' && Boolean(roadmap)) || view === 'saved_roadmap'
 
@@ -553,8 +605,11 @@ function App() {
         theme,
         onToggleTheme: toggleTheme,
         view,
+        generatorMode,
+        aiUsage,
         hasStarted,
         onOpenHistory: handleOpenHistory,
+        onOpenCompare: handleOpenCompare,
         onOpenAccount: handleOpenAccount,
         onReset: handleReset,
         onLogout: handleLogout,
@@ -641,6 +696,8 @@ function App() {
         <GeneratorPage
           idea={idea}
           setIdea={setIdea}
+          experienceLevel={experienceLevel}
+          setExperienceLevel={setExperienceLevel}
           hasStarted={hasStarted}
           messages={messages}
           previousAnswers={previousAnswers}
@@ -650,6 +707,8 @@ function App() {
           error={error}
           generatorMode={generatorMode}
           setGeneratorMode={setGeneratorMode}
+          latestProject={historyRoadmaps[0] || null}
+          onContinueProject={handleSelectRoadmap}
           onStart={handleStart}
           onSendAnswer={handleSendAnswer}
           onQuickPrompt={(prompt) => setIdea(prompt)}

@@ -1,0 +1,123 @@
+.if-compare-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.if-compare-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.if-compare-item__header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.if-compare-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.if-rec-card {
+  border-left: 3px solid var(--ac);
+  background-color: var(--s1);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.if-rec-card__header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.if-rec-card__title {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.if-rec-card__body {
+  font-size: 15px;
+  line-height: 1.6;
+  color: var(--tx);
+}
+
+.if-table-scroll {
+  width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  background-color: var(--s1);
+}
+
+.if-compare-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  text-align: left;
+}
+
+.if-compare-table th,
+.if-compare-table td {
+  padding: 16px 18px;
+  border-bottom: 1px solid var(--line-soft);
+  vertical-align: top;
+  font-size: 14px;
+}
+
+.if-compare-table th {
+  font-family: var(--font-ui);
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mu);
+  background-color: var(--s2);
+  width: 170px;
+}
+
+.if-compare-table thead th {
+  font-family: var(--font-head);
+  font-size: 15px;
+  text-transform: none;
+  letter-spacing: -0.01em;
+  color: var(--tx);
+}
+
+.if-compare-table tr:last-child td,
+.if-compare-table tr:last-child th {
+  border-bottom: none;
+}
+
+.if-compare-list-ul {
+  margin: 0;
+  padding-left: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--tx);
+}
+
+.if-compare-results-header {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.if-compare-footer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+}

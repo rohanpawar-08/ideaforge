@@ -1,0 +1,243 @@
+.if-page {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.if-page__header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.if-page__title {
+  font-family: var(--font-head);
+  font-size: clamp(32px, 4vw, 40px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  color: var(--tx);
+}
+
+.if-page__subtitle {
+  font-size: 16px;
+  color: var(--mu);
+  max-width: 660px;
+}
+
+.if-gen-form {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.if-gen-examples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.if-gen-examples__label {
+  font-size: 12px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--mu);
+  margin-right: 4px;
+}
+
+.if-exp-group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.if-exp-group__label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+.if-segmented {
+  display: inline-grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  background-color: var(--s2);
+  border: 1px solid var(--line);
+  border-radius: var(--r-sm);
+  max-width: 420px;
+}
+
+.if-segmented__btn {
+  min-height: 40px;
+  padding: 0 14px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--mu);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.if-segmented__btn:hover {
+  color: var(--tx);
+}
+
+.if-segmented__btn--active {
+  background-color: var(--s1);
+  color: var(--tx);
+  font-weight: 600;
+  border: 1px solid var(--line);
+}
+
+.if-gen-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.if-gen-shortcut {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--mu);
+}
+
+/* Continue where you left off */
+.if-resume-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.if-resume-card__top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.if-resume-card__meta {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  flex: 1;
+}
+
+.if-resume-card__title {
+  font-family: var(--font-head);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--tx);
+}
+
+/* Clarification Chat Flow */
+.if-chat-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.if-chat-messages {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.if-chat-row {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+}
+
+.if-chat-row--user {
+  flex-direction: row-reverse;
+}
+
+.if-chat-avatar {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  flex-shrink: 0;
+  background-color: var(--s3);
+  color: var(--tx);
+}
+
+.if-chat-row--user .if-chat-avatar {
+  background-color: var(--ac-soft);
+  color: var(--ac);
+}
+
+.if-chat-bubble {
+  max-width: 78%;
+  padding: 12px 16px;
+  border-radius: var(--r-md);
+  background-color: var(--s2);
+  border: 1px solid var(--line);
+  color: var(--tx);
+  font-size: 15px;
+  line-height: 1.55;
+}
+
+.if-chat-row--user .if-chat-bubble {
+  background-color: var(--s3);
+}
+
+.if-chat-form {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.if-chat-input {
+  flex: 1;
+  min-height: 44px;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background-color: var(--s2);
+  color: var(--tx);
+  font-family: var(--font-ui);
+  font-size: 15px;
+}
+
+.if-chat-tips {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--mu);
+}
+
+@media (max-width: 640px) {
+  .if-segmented {
+    width: 100%;
+    max-width: none;
+  }
+
+  .if-chat-bubble {
+    max-width: 88%;
+  }
+
+  .if-chat-form {
+    flex-direction: column;
+    align-items: stretch;
+  }
+}
