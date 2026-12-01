@@ -1,13 +1,21 @@
 import React, { useState, useEffect } from 'react'
+import { Button } from '../components/common/Button'
+import { Card } from '../components/common/Card'
+import { Chip } from '../components/common/Chip'
+import { ErrorState } from '../components/common/ErrorState'
+import { Field } from '../components/common/Field'
 import { Icon } from '../components/common/Icon'
-import { getAccount, changePassword, exportAccountData, deleteAccount, getAIUsage } from '../services/api'
+import { ProgressBar } from '../components/common/ProgressBar'
+import {
+  getAccount,
+  changePassword,
+  exportAccountData,
+  deleteAccount,
+  getAIUsage,
+} from '../services/api'
+import '../styles/components/AccountPage.css'
 
-export function AccountPage({
-  token,
-  currentUserEmail,
-  onBack,
-  onLogout,
-}) {
+export function AccountPage({ token, currentUserEmail, onBack, onLogout }) {
   const [account, setAccount] = useState(null)
   const [aiUsage, setAiUsage] = useState(null)
   const [isLoadingAccount, setIsLoadingAccount] = useState(true)
@@ -17,8 +25,6 @@ export function AccountPage({
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
   const [confirmPassword, setConfirmPassword] = useState('')
-  const [showCurrentPassword, setShowCurrentPassword] = useState(false)
-  const [showNewPassword, setShowNewPassword] = useState(false)
   const [isChangingPassword, setIsChangingPassword] = useState(false)
   const [changePasswordSuccess, setChangePasswordSuccess] = useState('')
   const [changePasswordError, setChangePasswordError] = useState('')
@@ -34,7 +40,6 @@ export function AccountPage({
   const [isDeleting, setIsDeleting] = useState(false)
   const [deleteError, setDeleteError] = useState('')
 
-  // Load account data on mount
   useEffect(() => {
     let isMounted = true
     const loadAccount = async () => {
@@ -47,18 +52,14 @@ export function AccountPage({
         ])
         if (isMounted) {
           setAccount(accData)
-          if (usageData) {
-            setAiUsage(usageData)
-          }
+          if (usageData) setAiUsage(usageData)
         }
       } catch (err) {
         if (isMounted) {
           setAccountError(err.message || 'Failed to load account profile.')
         }
       } finally {
-        if (isMounted) {
-          setIsLoadingAccount(false)
-        }
+        if (isMounted) setIsLoadingAccount(false)
       }
     }
     loadAccount()
@@ -67,7 +68,6 @@ export function AccountPage({
     }
   }, [token, onLogout])
 
-  // Change Password Handler
   const handleChangePassword = async (e) => {
     e.preventDefault()
     setChangePasswordSuccess('')
@@ -104,12 +104,10 @@ export function AccountPage({
     }
   }
 
-  // Export Data Handler
   const handleExportData = async () => {
     setExportError('')
     setExportSuccess('')
     setIsExporting(true)
-
     try {
       const data = await exportAccountData(token, onLogout)
       const jsonStr = JSON.stringify(data, null, 2)
@@ -125,8 +123,7 @@ export function AccountPage({
       link.click()
       document.body.removeChild(link)
       URL.revokeObjectURL(url)
-
-      setExportSuccess(`Successfully exported account data and ${data.roadmaps?.length || 0} saved roadmap(s).`)
+      setExportSuccess(`Exported data as ${filename}`)
     } catch (err) {
       setExportError(err.message || 'Failed to export account data.')
     } finally {
@@ -134,7 +131,6 @@ export function AccountPage({
     }
   }
 
-  // Delete Account Handler
   const handleDeleteAccount = async (e) => {
     e.preventDefault()
     setDeleteError('')
@@ -144,28 +140,22 @@ export function AccountPage({
       return
     }
     if (deleteConfirmText.trim() !== 'DELETE') {
-      setDeleteError('Please type "DELETE" in uppercase to confirm.')
+      setDeleteError('Please type DELETE in all caps to confirm account deletion.')
       return
     }
-
-    const reallySure = window.confirm(
-      'Are you absolutely sure you want to permanently delete your account and all data? This cannot be undone.'
-    )
-    if (!reallySure) return
 
     setIsDeleting(true)
     try {
       await deleteAccount(deletePassword, token, onLogout)
-      // Successful deletion immediately logs out and redirects
       onLogout()
     } catch (err) {
-      setDeleteError(err.message || 'Failed to delete account. Please try again.')
+      setDeleteError(err.message || 'Failed to delete account.')
       setIsDeleting(false)
     }
   }
 
   const formatCreationDate = (dateStr) => {
-    if (!dateStr) return 'Active Member'
+    if (!dateStr) return 'Unavailable'
     try {
       const d = new Date(dateStr)
       return d.toLocaleDateString('en-US', {
@@ -178,361 +168,270 @@ export function AccountPage({
     }
   }
 
-  return (
-    <div className="account-page-container">
-      {/* Navigation & Header */}
-      <div className="account-top-nav">
-        <button
-          type="button"
-          className="btn-secondary btn-sm btn-back"
-          onClick={onBack}
-          id="btn-back-to-generator"
-        >
-          <Icon name="arrowLeft" size={14} />
-          Back to Generator
-        </button>
-      </div>
+  const usageItems = [
+    { key: 'plan', label: 'Blueprints', data: aiUsage?.usage?.plan },
+    { key: 'compare', label: 'Compare', data: aiUsage?.usage?.compare },
+    { key: 'chat', label: 'AI chat', data: aiUsage?.usage?.chat },
+    aiUsage?.usage?.regenerate
+      ? { key: 'regenerate', label: 'Regeneration', data: aiUsage.usage.regenerate }
+      : null,
+  ].filter(Boolean)
 
-      <header className="account-page-header">
-        <div className="account-header-badge">
-          <Icon name="user" size={24} />
-        </div>
-        <div>
-          <h2>Account & Security</h2>
-          <p className="account-header-desc">
-            Manage your credentials, export your project roadmaps, or delete your account.
+  return (
+    <section className="if-page view-fade">
+      <div className="if-projects-header">
+        <div className="if-page__header">
+          <h1 className="if-page__title">Account</h1>
+          <p className="if-page__subtitle">
+            Manage your profile, daily AI usage, password, data export, and account deletion.
           </p>
         </div>
-      </header>
+        <Button
+          variant="ghost"
+          size="sm"
+          onClick={onBack}
+          id="btn-back-to-generator"
+          icon={<Icon name="arrowLeft" size={15} />}
+        >
+          Back to generator
+        </Button>
+      </div>
 
-      {accountError && (
-        <div className="auth-error-banner" role="alert">
-          <Icon name="warning" size={14} />
-          <span>{accountError}</span>
-        </div>
-      )}
+      <ErrorState message={accountError} />
 
-      <div className="account-grid">
-        {/* Card 1: Profile Information */}
-        <section className="account-card" aria-labelledby="section-profile-info">
-          <div className="account-card-header">
-            <div className="account-card-icon">
-              <Icon name="shield" size={18} />
-            </div>
-            <div>
-              <h3 id="section-profile-info">Profile Information</h3>
-              <p className="account-card-subtitle">Your registered IdeaForge account details</p>
-            </div>
+      <div className="if-account-grid">
+        {/* 1. Profile Information */}
+        <Card className="if-account-card" aria-labelledby="section-profile-info">
+          <div className="if-account-card__header">
+            <h2 id="section-profile-info" className="if-account-card__title">
+              Profile
+            </h2>
+            <p className="if-account-card__subtitle">Your IdeaForge account details</p>
           </div>
 
-          <div className="account-details-list">
-            <div className="account-detail-row">
-              <span className="account-detail-label">Email Address</span>
-              <span className="account-detail-value" id="account-email-value">
+          <div className="if-account-rows">
+            <div className="if-account-row">
+              <span className="if-account-row__label">Email</span>
+              <span className="if-account-row__value" id="account-email-value">
                 {account?.email || currentUserEmail || 'Loading...'}
               </span>
             </div>
-            <div className="account-detail-row">
-              <span className="account-detail-label">Account Created</span>
-              <span className="account-detail-value" id="account-created-value">
+            <div className="if-account-row">
+              <span className="if-account-row__label">Created</span>
+              <span className="if-account-row__value" id="account-created-value">
                 {isLoadingAccount ? 'Loading...' : formatCreationDate(account?.created_at)}
               </span>
             </div>
-            <div className="account-detail-row">
-              <span className="account-detail-label">Status</span>
-              <span className="account-status-pill">
-                <Icon name="check" size={12} /> Active
-              </span>
+            <div className="if-account-row">
+              <span className="if-account-row__label">Status</span>
+              <Chip variant="success">
+                <Icon name="check" size={12} />
+                <span>Active</span>
+              </Chip>
             </div>
           </div>
-        </section>
+        </Card>
 
-        {/* Card: AI Usage Today */}
-        <section className="account-card" aria-labelledby="section-ai-usage">
-          <div className="account-card-header">
-            <div className="account-card-icon">
-              <Icon name="sparkles" size={18} />
-            </div>
-            <div>
-              <h3 id="section-ai-usage">AI Usage Today</h3>
-              <p className="account-card-subtitle">Daily request quota (resets daily at 00:00 UTC)</p>
-            </div>
+        {/* 2. AI Usage */}
+        <Card className="if-account-card" aria-labelledby="section-ai-usage">
+          <div className="if-account-card__header">
+            <h2 id="section-ai-usage" className="if-account-card__title">
+              AI usage today
+            </h2>
+            <p className="if-account-card__subtitle">Daily quota resets at 00:00 UTC</p>
           </div>
 
-          <div className="account-details-list">
-            <div className="account-detail-row">
-              <span className="account-detail-label">Blueprints</span>
-              <span className="account-detail-value" id="ai-usage-plan">
-                {aiUsage?.usage?.plan ? `${aiUsage.usage.plan.used} / ${aiUsage.usage.plan.limit}` : '—'}
-              </span>
-            </div>
-            <div className="account-detail-row">
-              <span className="account-detail-label">Compare</span>
-              <span className="account-detail-value" id="ai-usage-compare">
-                {aiUsage?.usage?.compare ? `${aiUsage.usage.compare.used} / ${aiUsage.usage.compare.limit}` : '—'}
-              </span>
-            </div>
-            <div className="account-detail-row">
-              <span className="account-detail-label">AI Chat</span>
-              <span className="account-detail-value" id="ai-usage-chat">
-                {aiUsage?.usage?.chat ? `${aiUsage.usage.chat.used} / ${aiUsage.usage.chat.limit}` : '—'}
-              </span>
-            </div>
-            {aiUsage?.usage?.regenerate && (
-              <div className="account-detail-row">
-                <span className="account-detail-label">Regeneration</span>
-                <span className="account-detail-value" id="ai-usage-regenerate">
-                  {`${aiUsage.usage.regenerate.used} / ${aiUsage.usage.regenerate.limit}`}
-                </span>
-              </div>
-            )}
+          <div className="if-account-usage-list">
+            {usageItems.map((item) => {
+              const used = item.data?.used ?? 0
+              const limit = item.data?.limit ?? 10
+              return (
+                <div key={item.key} id={`ai-usage-${item.key}`}>
+                  <div
+                    style={{
+                      display: 'flex',
+                      justifyContent: 'space-between',
+                      fontSize: '13px',
+                      marginBottom: '6px',
+                    }}
+                  >
+                    <span>{item.label}</span>
+                    <span style={{ fontFamily: 'var(--font-mono)', color: 'var(--mu)' }}>
+                      {item.data ? `${used} / ${limit}` : '—'}
+                    </span>
+                  </div>
+                  <ProgressBar value={used} max={limit} label={`${item.label} usage`} />
+                </div>
+              )
+            })}
           </div>
-        </section>
+        </Card>
 
-        {/* Card 2: Change Password */}
-        <section className="account-card" aria-labelledby="section-change-password">
-          <div className="account-card-header">
-            <div className="account-card-icon">
-              <Icon name="key" size={18} />
-            </div>
-            <div>
-              <h3 id="section-change-password">Change Password</h3>
-              <p className="account-card-subtitle">Ensure your account uses a secure password</p>
-            </div>
+        {/* 3. Change Password */}
+        <Card className="if-account-card" aria-labelledby="section-change-password">
+          <div className="if-account-card__header">
+            <h2 id="section-change-password" className="if-account-card__title">
+              Change password
+            </h2>
+            <p className="if-account-card__subtitle">
+              New password must be at least 8 characters.
+            </p>
           </div>
 
           {changePasswordSuccess && (
-            <div className="auth-success-banner" role="status">
+            <div className="if-account-success" role="status">
               <Icon name="check" size={15} />
               <span>{changePasswordSuccess}</span>
             </div>
           )}
 
-          {changePasswordError && (
-            <div className="auth-error-banner" role="alert">
-              <Icon name="warning" size={14} />
-              <span>{changePasswordError}</span>
-            </div>
-          )}
+          <ErrorState message={changePasswordError} />
 
-          <form onSubmit={handleChangePassword} className="account-form" noValidate>
-            <div className="form-group">
-              <label htmlFor="input-current-password">Current Password</label>
-              <div className="password-input-wrapper">
-                <input
-                  id="input-current-password"
-                  type={showCurrentPassword ? 'text' : 'password'}
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  placeholder="Enter current password"
-                  autoComplete="current-password"
-                  required
-                  disabled={isChangingPassword}
-                />
-                <button
-                  type="button"
-                  className="btn-toggle-password"
-                  onClick={() => setShowCurrentPassword(!showCurrentPassword)}
-                  title={showCurrentPassword ? 'Hide password' : 'Show password'}
-                  aria-label={showCurrentPassword ? 'Hide password' : 'Show password'}
-                >
-                  <Icon name={showCurrentPassword ? 'eyeOff' : 'eye'} size={15} />
-                </button>
-              </div>
-            </div>
+          <form onSubmit={handleChangePassword} className="if-account-form" noValidate>
+            <Field
+              id="input-current-password"
+              type="password"
+              label="Current password"
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Enter current password"
+              autoComplete="current-password"
+              required
+              disabled={isChangingPassword}
+            />
 
-            <div className="form-group">
-              <label htmlFor="input-new-password">New Password</label>
-              <div className="password-input-wrapper">
-                <input
-                  id="input-new-password"
-                  type={showNewPassword ? 'text' : 'password'}
-                  value={newPassword}
-                  onChange={(e) => setNewPassword(e.target.value)}
-                  placeholder="At least 8 characters"
-                  autoComplete="new-password"
-                  required
-                  disabled={isChangingPassword}
-                />
-                <button
-                  type="button"
-                  className="btn-toggle-password"
-                  onClick={() => setShowNewPassword(!showNewPassword)}
-                  title={showNewPassword ? 'Hide password' : 'Show password'}
-                  aria-label={showNewPassword ? 'Hide password' : 'Show password'}
-                >
-                  <Icon name={showNewPassword ? 'eyeOff' : 'eye'} size={15} />
-                </button>
-              </div>
-            </div>
+            <Field
+              id="input-new-password"
+              type="password"
+              label="New password"
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="At least 8 characters"
+              hint="At least 8 characters."
+              autoComplete="new-password"
+              required
+              disabled={isChangingPassword}
+            />
 
-            <div className="form-group">
-              <label htmlFor="input-confirm-password">Confirm New Password</label>
-              <input
-                id="input-confirm-password"
-                type={showNewPassword ? 'text' : 'password'}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="Repeat new password"
-                autoComplete="new-password"
-                required
-                disabled={isChangingPassword}
-              />
-            </div>
+            <Field
+              id="input-confirm-password"
+              type="password"
+              label="Confirm new password"
+              value={confirmPassword}
+              onChange={(e) => setConfirmPassword(e.target.value)}
+              placeholder="Repeat new password"
+              autoComplete="new-password"
+              required
+              disabled={isChangingPassword}
+            />
 
-            <button
+            <Button
               type="submit"
               id="btn-update-password"
-              className="btn-primary"
+              variant="primary"
+              loading={isChangingPassword}
               disabled={isChangingPassword || !currentPassword || !newPassword || !confirmPassword}
             >
-              {isChangingPassword ? (
-                <>
-                  <span className="btn-spinner" aria-hidden="true"></span>
-                  <span>Updating Password...</span>
-                </>
-              ) : (
-                'Update Password'
-              )}
-            </button>
+              {isChangingPassword ? 'Updating password...' : 'Update password'}
+            </Button>
           </form>
-        </section>
+        </Card>
 
-        {/* Card 3: Export My Data */}
-        <section className="account-card" aria-labelledby="section-export-data">
-          <div className="account-card-header">
-            <div className="account-card-icon">
-              <Icon name="download" size={18} />
-            </div>
-            <div>
-              <h3 id="section-export-data">Export My Data</h3>
-              <p className="account-card-subtitle">Download a complete copy of your personal data</p>
-            </div>
+        {/* 4. Export Data */}
+        <Card className="if-account-card" aria-labelledby="section-export-data">
+          <div className="if-account-card__header">
+            <h2 id="section-export-data" className="if-account-card__title">
+              Export data
+            </h2>
+            <p className="if-account-card__subtitle">
+              Download your profile, projects, and blueprints as JSON.
+            </p>
           </div>
 
-          <p className="account-card-body-text">
-            Export includes your account profile information and all generated project roadmaps,
-            milestones, and technical specifications in standard JSON format.
+          <p style={{ fontSize: '14px', color: 'var(--mu)', lineHeight: 1.55 }}>
+            Includes your account metadata and all saved project blueprints, tasks, and notes in
+            standard JSON format.
           </p>
 
           {exportSuccess && (
-            <div className="auth-success-banner" role="status">
+            <div className="if-account-success" role="status">
               <Icon name="check" size={15} />
               <span>{exportSuccess}</span>
             </div>
           )}
 
-          {exportError && (
-            <div className="auth-error-banner" role="alert">
-              <Icon name="warning" size={14} />
-              <span>{exportError}</span>
-            </div>
-          )}
+          <ErrorState message={exportError} />
 
-          <div className="account-action-row">
-            <button
-              type="button"
+          <div>
+            <Button
+              variant="secondary"
               id="btn-export-account-data"
-              className="btn-secondary"
-              onClick={handleExportData}
+              loading={isExporting}
               disabled={isExporting}
+              onClick={handleExportData}
+              icon={!isExporting ? <Icon name="download" size={15} /> : null}
             >
-              {isExporting ? (
-                <>
-                  <span className="btn-spinner" aria-hidden="true"></span>
-                  <span>Generating Export...</span>
-                </>
-              ) : (
-                <>
-                  <Icon name="download" size={14} />
-                  <span>Download Data Package (JSON)</span>
-                </>
-              )}
-            </button>
+              {isExporting ? 'Generating export...' : 'Export data (JSON)'}
+            </Button>
           </div>
-        </section>
+        </Card>
 
-        {/* Card 4: Danger Zone */}
-        <section className="account-card danger-card" aria-labelledby="section-danger-zone">
-          <div className="account-card-header">
-            <div className="account-card-icon danger-icon">
-              <Icon name="warning" size={18} />
-            </div>
-            <div>
-              <h3 id="section-danger-zone" className="danger-heading">Danger Zone</h3>
-              <p className="account-card-subtitle">Permanent and irreversible account deletion</p>
-            </div>
+        {/* 5. Danger Zone */}
+        <Card className="if-account-card if-danger-card" aria-labelledby="section-danger-zone">
+          <div className="if-account-card__header">
+            <h2 id="section-danger-zone" className="if-danger-title">
+              Danger zone
+            </h2>
+            <p className="if-account-card__subtitle">Permanent account deletion</p>
           </div>
 
-          <div className="danger-alert-box">
-            <Icon name="warning" size={18} />
-            <div>
-              <strong>Warning: Deleting your account is permanent!</strong>
-              <p>
-                All your roadmaps, generated documents, and authentication tokens will be
-                immediately wiped from the database. This action cannot be reversed.
-              </p>
-            </div>
+          <div className="if-danger-box">
+            <strong>Deleting your account is permanent.</strong>
+            <p>
+              All saved projects, blueprints, task progress, and session tokens will be permanently
+              deleted.
+            </p>
           </div>
 
-          {deleteError && (
-            <div className="auth-error-banner" role="alert">
-              <Icon name="warning" size={14} />
-              <span>{deleteError}</span>
-            </div>
-          )}
+          <ErrorState message={deleteError} />
 
-          <form onSubmit={handleDeleteAccount} className="account-form" noValidate>
-            <div className="form-group">
-              <label htmlFor="input-delete-password">Confirm Password</label>
-              <input
-                id="input-delete-password"
-                type="password"
-                value={deletePassword}
-                onChange={(e) => setDeletePassword(e.target.value)}
-                placeholder="Enter current password to confirm"
-                autoComplete="current-password"
-                required
-                disabled={isDeleting}
-              />
-            </div>
+          <form onSubmit={handleDeleteAccount} className="if-account-form" noValidate>
+            <Field
+              id="input-delete-password"
+              type="password"
+              label="Current password"
+              value={deletePassword}
+              onChange={(e) => setDeletePassword(e.target.value)}
+              placeholder="Enter password to confirm"
+              autoComplete="current-password"
+              required
+              disabled={isDeleting}
+            />
 
-            <div className="form-group">
-              <label htmlFor="input-delete-confirmation">
-                Type <strong>DELETE</strong> to confirm:
-              </label>
-              <input
-                id="input-delete-confirmation"
-                type="text"
-                value={deleteConfirmText}
-                onChange={(e) => setDeleteConfirmText(e.target.value)}
-                placeholder="DELETE"
-                required
-                disabled={isDeleting}
-              />
-            </div>
+            <Field
+              id="input-delete-confirmation"
+              type="text"
+              label="Type DELETE to confirm"
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder="DELETE"
+              required
+              disabled={isDeleting}
+            />
 
-            <button
+            <Button
               type="submit"
               id="btn-confirm-delete-account"
-              className="btn-danger"
+              variant="danger"
+              loading={isDeleting}
               disabled={isDeleting || !deletePassword || deleteConfirmText.trim() !== 'DELETE'}
+              icon={!isDeleting ? <Icon name="trash" size={15} /> : null}
             >
-              {isDeleting ? (
-                <>
-                  <span className="btn-spinner" aria-hidden="true"></span>
-                  <span>Deleting Account...</span>
-                </>
-              ) : (
-                <>
-                  <Icon name="trash" size={14} />
-                  <span>Permanently Delete Account</span>
-                </>
-              )}
-            </button>
+              {isDeleting ? 'Deleting account...' : 'Delete account'}
+            </Button>
           </form>
-        </section>
+        </Card>
       </div>
-    </div>
+    </section>
   )
 }

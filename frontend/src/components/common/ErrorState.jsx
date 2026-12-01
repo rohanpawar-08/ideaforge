@@ -1,8 +1,9 @@
 import React from 'react'
+import { Button } from './Button'
 import { Icon } from './Icon'
 
 export function ErrorState({
-  message = 'An unexpected error occurred.',
+  message = '',
   onRetry = null,
   retryLabel = 'Retry',
   onDismiss = null,
@@ -12,20 +13,36 @@ export function ErrorState({
   if (!message) return null
 
   return (
-    <div className={`error-banner ${className}`.trim()} role="alert">
-      <div className="error-text">
-        <Icon name="warning" size={14} />
+    <div
+      className={className}
+      role="alert"
+      style={{
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '12px',
+        flexWrap: 'wrap',
+        padding: '12px 16px',
+        borderRadius: 'var(--r-sm)',
+        backgroundColor: 'var(--danger-soft)',
+        border: '1px solid var(--danger)',
+        color: 'var(--danger)',
+        fontSize: '14px',
+      }}
+    >
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flex: 1 }}>
+        <Icon name="warning" size={16} />
         <span>{message}</span>
       </div>
       {onRetry && (
-        <button className="btn-retry" type="button" onClick={onRetry}>
+        <Button variant="secondary" size="sm" onClick={onRetry}>
           {retryLabel}
-        </button>
+        </Button>
       )}
       {onDismiss && !onRetry && (
-        <button className="btn-retry" type="button" onClick={onDismiss}>
+        <Button variant="ghost" size="sm" onClick={onDismiss}>
           {dismissLabel}
-        </button>
+        </Button>
       )}
     </div>
   )

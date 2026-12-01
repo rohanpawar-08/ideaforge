@@ -1,4 +1,5 @@
 import React from 'react'
+import { Button } from './Button'
 import { Icon } from './Icon'
 
 export function EmptyState({
@@ -10,16 +11,32 @@ export function EmptyState({
   className = '',
 }) {
   return (
-    <div className={`history-empty-state ${className}`.trim()}>
-      <div className="empty-icon">
-        <Icon name={icon} size={36} />
+    <div
+      className={className}
+      style={{
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        textAlign: 'center',
+        gap: '12px',
+        padding: '32px 16px',
+      }}
+    >
+      <div style={{ color: 'var(--mu)' }} aria-hidden="true">
+        <Icon name={icon} size={32} />
       </div>
-      <h3>{title}</h3>
-      {description && <p>{description}</p>}
+      <h2 style={{ fontFamily: 'var(--font-head)', fontSize: '20px', fontWeight: 600 }}>
+        {title}
+      </h2>
+      {description && (
+        <p style={{ fontSize: '14px', color: 'var(--mu)', maxWidth: '420px' }}>
+          {description}
+        </p>
+      )}
       {actionLabel && onAction && (
-        <button type="button" className="btn-primary" onClick={onAction}>
+        <Button variant="primary" onClick={onAction}>
           {actionLabel}
-        </button>
+        </Button>
       )}
     </div>
   )
