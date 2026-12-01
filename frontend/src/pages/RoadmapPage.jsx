@@ -1,5 +1,9 @@
 import React, { useState } from 'react'
+import { Button } from '../components/common/Button'
+import { Chip } from '../components/common/Chip'
+import { ErrorState } from '../components/common/ErrorState'
 import { Icon } from '../components/common/Icon'
+import { Tabs } from '../components/common/Tabs'
 import { ProgressTracker } from '../components/roadmap/ProgressTracker'
 import { RoadmapOverview } from '../components/roadmap/RoadmapOverview'
 import { SetupGuideSection } from '../components/roadmap/SetupGuideSection'
@@ -10,6 +14,7 @@ import { RoadmapChat } from '../components/chat/RoadmapChat'
 import { BlueprintViewer } from '../components/blueprint/BlueprintViewer'
 import { DocumentActions } from '../components/documents/DocumentActions'
 import { BuildView } from '../components/workspace/BuildView'
+import '../styles/components/RoadmapPage.css'
 
 function formatDate(dateString) {
   if (!dateString) return ''
@@ -25,6 +30,12 @@ function formatDate(dateString) {
   }
 }
 
+function formatLabel(raw, fallback) {
+  const s = String(raw || fallback || '').trim()
+  if (!s) return ''
+  return s.charAt(0).toUpperCase() + s.slice(1)
+}
+
 export function RoadmapPage({
   roadmap,
   originalIdea,
@@ -35,7 +46,6 @@ export function RoadmapPage({
   onRegenerateSection,
   regenerateError,
   onClearRegenerateError,
-  // Document action handlers
   onDownloadSrs,
   onDownloadSynopsis,
   onDownloadViva,
@@ -43,7 +53,6 @@ export function RoadmapPage({
   onDownloadReadme,
   onDownloadPdf,
   onPlanAnother,
-  // Chat props
   chatMessages = [],
   chatInput = '',
   setChatInput,
@@ -53,127 +62,119 @@ export function RoadmapPage({
   onClearChatError,
   onApplyRoadmapChange,
   applyingChangeId = null,
-  // Additional context for beginner detection
   previousAnswers = [],
   chatLog = [],
 }) {
-  const [activeProjectTab, setActiveProjectTab] = useState('build') // 'build' | 'blueprint' | 'assistant' | 'documents'
+  const [activeProjectTab, setActiveProjectTab] = useState('build')
 
   if (!roadmap) return null
 
   const data = roadmap.data || roadmap
-  const isV2 = data.schema_version === 2 || Boolean(data.project_summary) || Boolean(data.implementation_plan)
+  const isV2 =
+    data.schema_version === 2 ||
+    Boolean(data.project_summary) ||
+    Boolean(data.implementation_plan)
   const isBeginner = isBeginnerUser(roadmap, previousAnswers, chatLog)
 
+  const summary = data.project_summary || data.summary || roadmap.summary || {}
+  const projectTitle =
+    summary.title || roadmap.original_idea || originalIdea || 'Project workspace'
+  const levelLabel = formatLabel(summary.feasibility, 'Intermediate')
+  const weeks = summary.estimated_weeks || data.estimated_weeks || 4
+  const durationLabel = `${weeks} ${weeks === 1 ? 'week' : 'weeks'}`
+  const typeLabel = formatLabel(
+    summary.project_type || summary.category,
+    isV2 ? 'Blueprint v2' : 'Blueprint'
+  )
+
+  const doneTasks = progress?.workspace?.done_tasks ?? progress?.completedTasksCount ?? 0
+  const totalTasks = progress?.workspace?.total_tasks ?? progress?.totalTasksCount ?? 0
+
+  const projectTabs = [
+    {
+      id: 'build',
+      label: 'Build',
+      icon: <Icon name="layers" size={15} />,
+      badge: totalTasks > 0 ? `${doneTasks}/${totalTasks}` : null,
+    },
+    {
+      id: 'blueprint',
+      label: 'Blueprint',
+      icon: <Icon name="file" size={15} />,
+    },
+    {
+      id: 'assistant',
+      label: 'AI assistant',
+      icon: <Icon name="message" size={15} />,
+      badge: chatMessages.length > 0 ? chatMessages.length : null,
+    },
+    {
+      id: 'documents',
+      label: 'Documents',
+      icon: <Icon name="download" size={15} />,
+    },
+  ]
+
   return (
-    <section className="roadmap-section view-fade">
-      {/* Back to History bar when viewing a saved roadmap */}
+    <section className="if-project-page view-fade">
       {isSavedView && (
-        <div className="saved-roadmap-toolbar">
-          <button
-            type="button"
-            className="btn-secondary btn-sm btn-back"
+        <div className="if-project-topbar">
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={onBackToHistory}
             id="btn-back-to-history"
+            icon={<Icon name="arrowLeft" size={15} />}
           >
-            ← Back to History
-          </button>
-          <div className="toolbar-right-actions">
-            <button
-              type="button"
-              className="btn-secondary btn-xs btn-generate-readme"
-              onClick={onDownloadReadme}
-              id="btn-generate-readme-toolbar"
-              title="Generate and download README.md"
-            >
-              <Icon name="file" size={12} />
-              README
-            </button>
-            <button
-              type="button"
-              className="btn-secondary btn-xs btn-download-pdf"
-              onClick={onDownloadPdf}
-              id="btn-download-pdf-toolbar"
-              title="Download roadmap as PDF"
-            >
-              <Icon name="download" size={12} />
-              PDF
-            </button>
-            {roadmap.created_at && (
-              <span className="saved-date-tag">
-                Saved on {formatDate(roadmap.created_at)}
-              </span>
-            )}
-          </div>
+            My projects
+          </Button>
+          {roadmap.created_at && (
+            <span className="if-project-saved-date">
+              Saved {formatDate(roadmap.created_at)}
+            </span>
+          )}
         </div>
       )}
 
-      {/* Project Navigation Bar: Build | Blueprint | AI Assistant | Documents */}
-      <nav className="project-view-navigation-bar" aria-label="Project Navigation">
-        <div className="project-tabs-group">
-          <button
-            type="button"
-            className={`project-tab-btn ${activeProjectTab === 'build' ? 'active' : ''}`}
-            onClick={() => setActiveProjectTab('build')}
-            id="tab-project-build"
-          >
-            <Icon name="rocket" size={14} />
-            <span>Build</span>
-            {progress?.workspace && (
-              <span className="tab-badge">
-                {progress.workspace.done_tasks}/{progress.workspace.total_tasks}
-              </span>
-            )}
-          </button>
-          <button
-            type="button"
-            className={`project-tab-btn ${activeProjectTab === 'blueprint' ? 'active' : ''}`}
-            onClick={() => setActiveProjectTab('blueprint')}
-            id="tab-project-blueprint"
-          >
-            <Icon name="file" size={14} />
-            <span>Blueprint</span>
-          </button>
-          <button
-            type="button"
-            className={`project-tab-btn ${activeProjectTab === 'assistant' ? 'active' : ''}`}
-            onClick={() => setActiveProjectTab('assistant')}
-            id="tab-project-assistant"
-          >
-            <Icon name="message" size={14} />
-            <span>AI Assistant</span>
-            {chatMessages.length > 0 && (
-              <span className="tab-badge">{chatMessages.length}</span>
-            )}
-          </button>
-          <button
-            type="button"
-            className={`project-tab-btn ${activeProjectTab === 'documents' ? 'active' : ''}`}
+      <header className="if-project-header">
+        <div className="if-project-header__left">
+          <div className="if-project-header__chips">
+            <Chip variant="accent">{levelLabel}</Chip>
+            <Chip>{durationLabel}</Chip>
+            <Chip>{typeLabel}</Chip>
+          </div>
+          <h1 className="if-project-header__title" id="workspace-project-title">
+            {projectTitle}
+          </h1>
+        </div>
+
+        <div className="if-project-header__actions">
+          <Button
+            variant="secondary"
             onClick={() => setActiveProjectTab('documents')}
-            id="tab-project-documents"
+            icon={<Icon name="download" size={15} />}
           >
-            <Icon name="download" size={14} />
-            <span>Documents</span>
-          </button>
-        </div>
-      </nav>
-
-      {regenerateError && (
-        <div className="error-banner" role="alert">
-          <div className="error-text">
-            <Icon name="warning" size={14} /> {regenerateError}
-          </div>
-          <button
-            className="btn-retry"
-            type="button"
-            onClick={onClearRegenerateError}
+            Export
+          </Button>
+          <Button
+            variant="ghost"
+            onClick={onPlanAnother}
+            icon={<Icon name="plus" size={15} />}
           >
-            Dismiss
-          </button>
+            Plan another
+          </Button>
         </div>
-      )}
+      </header>
 
-      {/* TAB 1: BUILD VIEW (Primary Persistent Execution Workspace) */}
+      <Tabs
+        tabs={projectTabs}
+        activeTab={activeProjectTab}
+        onChange={setActiveProjectTab}
+        ariaLabel="Project workspace tabs"
+      />
+
+      <ErrorState message={regenerateError} onDismiss={onClearRegenerateError} />
+
       {activeProjectTab === 'build' && (
         <BuildView
           roadmap={roadmap}
@@ -182,10 +183,8 @@ export function RoadmapPage({
         />
       )}
 
-      {/* TAB 2: BLUEPRINT (Architectural Specification & Reference) */}
       {activeProjectTab === 'blueprint' && (
         <>
-          {/* Progress Tracker bar in Blueprint reference view */}
           {progress && (
             <ProgressTracker
               completedCount={progress.completedTasksCount}
@@ -266,7 +265,6 @@ export function RoadmapPage({
         </>
       )}
 
-      {/* TAB 3: AI ASSISTANT (Chat & Adjustments) */}
       {activeProjectTab === 'assistant' && (
         <RoadmapChat
           messages={chatMessages}
@@ -281,17 +279,20 @@ export function RoadmapPage({
         />
       )}
 
-      {/* TAB 4: DOCUMENTS (SRS, Synopsis, Viva, Readme, PDF Exports) */}
       {activeProjectTab === 'documents' && (
         <div className="card documents-page-card" id="project-documents-panel">
           <div className="card-header">
             <div>
-              <span className="card-label">PROJECT DOCUMENTATION & EXPORTS</span>
-              <h2 className="card-title">Academic & Developer Deliverables</h2>
+              <span className="card-label">PROJECT DOCUMENTATION &amp; EXPORTS</span>
+              <h2 className="card-title">Academic &amp; Developer Deliverables</h2>
             </div>
           </div>
-          <p className="card-description" style={{ marginBottom: 'var(--space-5)', color: 'var(--color-text-muted)' }}>
-            Export comprehensive SRS specifications, project synopsis reports, exam viva guides, developer READMEs, and printable PDF roadmaps.
+          <p
+            className="card-description"
+            style={{ marginBottom: 'var(--space-5)', color: 'var(--color-text-muted)' }}
+          >
+            Export comprehensive SRS specifications, project synopsis reports, exam viva guides,
+            developer READMEs, and printable PDF roadmaps.
           </p>
           <DocumentActions
             onDownloadSrs={onDownloadSrs}

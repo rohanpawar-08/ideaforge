@@ -1,5 +1,8 @@
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react'
 import { getWorkspace, patchTask, importProgress } from '../services/api'
+import { normalizeWorkspacePhases } from '../utils/workspaceNormalize'
+
+export { normalizeWorkspacePhases }
 
 export function useRoadmapProgress(roadmap, token = '', onUnauthorized = null) {
   const [workspace, setWorkspace] = useState(null)
@@ -68,7 +71,6 @@ export function useRoadmapProgress(roadmap, token = '', onUnauthorized = null) {
           try {
             await importProgress(roadmapId, legacyItems, token, onUnauthorized)
             localStorage.setItem(migrationKey, 'true')
-            // Re-fetch workspace after migration
             serverWs = await getWorkspace(roadmapId, token, onUnauthorized)
           } catch (migErr) {
             console.warn('Migration import failed:', migErr)
@@ -79,15 +81,16 @@ export function useRoadmapProgress(roadmap, token = '', onUnauthorized = null) {
         }
       }
 
-      setWorkspace(serverWs)
+      const normalized = normalizeWorkspacePhases(roadmap, serverWs)
+      setWorkspace(normalized)
 
-      // 3. Derive checkedTasks map and notes map from server workspace
+      // 3. Derive checkedTasks map and notes map from normalized workspace
       const newChecked = {}
       const newNotes = {}
 
-      if (serverWs?.phases) {
-        serverWs.phases.forEach((p) => {
-          (p.tasks || []).forEach((t) => {
+      if (normalized?.phases) {
+        normalized.phases.forEach((p) => {
+          ;(p.tasks || []).forEach((t) => {
             const isDone = t.status === 'done'
             if (isDone) {
               newChecked[t.task_id] = true
@@ -107,7 +110,7 @@ export function useRoadmapProgress(roadmap, token = '', onUnauthorized = null) {
     } finally {
       setIsLoading(false)
     }
-  }, [roadmap?.id, token, onUnauthorized])
+  }, [roadmap, token, onUnauthorized])
 
   useEffect(() => {
     fetchWorkspaceAndMigrate()
@@ -121,7 +124,6 @@ export function useRoadmapProgress(roadmap, token = '', onUnauthorized = null) {
       const roadmapId = roadmap.id
       const isDone = newStatus === 'done'
 
-      // Optimistic update
       setCheckedTasks((prev) => {
         const next = { ...prev, [taskId]: isDone }
         if (!isDone) delete next[taskId]
@@ -130,16 +132,14 @@ export function useRoadmapProgress(roadmap, token = '', onUnauthorized = null) {
 
       try {
         await patchTask(roadmapId, taskId, { status: newStatus }, token, onUnauthorized)
-        // Refresh workspace to recalculate metrics and next task
         const updatedWs = await getWorkspace(roadmapId, token, onUnauthorized)
-        setWorkspace(updatedWs)
+        setWorkspace(normalizeWorkspacePhases(roadmap, updatedWs))
       } catch (err) {
         console.error('Error updating task status:', err)
-        // Rollback on failure
         fetchWorkspaceAndMigrate()
       }
     },
-    [roadmap?.id, token, onUnauthorized, fetchWorkspaceAndMigrate]
+    [roadmap, token, onUnauthorized, fetchWorkspaceAndMigrate]
   )
 
   // Update task note on server
@@ -153,13 +153,13 @@ export function useRoadmapProgress(roadmap, token = '', onUnauthorized = null) {
       try {
         await patchTask(roadmapId, taskId, { note: newNote }, token, onUnauthorized)
         const updatedWs = await getWorkspace(roadmapId, token, onUnauthorized)
-        setWorkspace(updatedWs)
+        setWorkspace(normalizeWorkspacePhases(roadmap, updatedWs))
       } catch (err) {
         console.error('Error saving task note:', err)
         fetchWorkspaceAndMigrate()
       }
     },
-    [roadmap?.id, token, onUnauthorized, fetchWorkspaceAndMigrate]
+    [roadmap, token, onUnauthorized, fetchWorkspaceAndMigrate]
   )
 
   // Toggle handler for compatibility with existing UI components
@@ -167,7 +167,6 @@ export function useRoadmapProgress(roadmap, token = '', onUnauthorized = null) {
     (taskIdentifier) => {
       if (!roadmap?.id || !taskIdentifier) return
 
-      // Look up task in workspace
       let targetTaskId = taskIdentifier
       let currentStatus = checkedTasks[taskIdentifier] ? 'done' : 'todo'
 
