@@ -1,5 +1,16 @@
 import React from 'react'
+import { Button } from '../common/Button'
+import { Card } from '../common/Card'
+import { Chip } from '../common/Chip'
+import { ErrorState } from '../common/ErrorState'
 import { Icon } from '../common/Icon'
+import '../../styles/components/RoadmapChat.css'
+
+const SUGGESTION_CHIPS = [
+  'Why is week 2 focused on auth?',
+  'Simplify week 3',
+  'Can I use Vue instead of React?',
+]
 
 export function RoadmapChat({
   messages = [],
@@ -13,167 +24,115 @@ export function RoadmapChat({
   applyingChangeId = null,
 }) {
   return (
-    <div className="roadmap-chat-container" id="roadmap-chat-container">
-      <div className="roadmap-chat-header">
-        <div className="roadmap-chat-title-group">
-          <span className="chat-section-icon">
-            <Icon name="message" size={20} />
-          </span>
-          <div>
-            <h3>Questions &amp; Roadmap Adjustments</h3>
-            <p className="chat-section-subtitle">
-              Ask questions about this plan or request adjustments (e.g. &ldquo;simplify week 3&rdquo; or &ldquo;can I use Vue instead of React?&rdquo;).
-            </p>
-          </div>
-        </div>
+    <Card className="if-assistant-card view-fade" id="roadmap-chat-container">
+      <div className="if-assistant-header">
+        <h2 className="if-assistant-header__title">AI assistant</h2>
+        <p className="if-assistant-header__desc">
+          Ask questions about your blueprint or request changes before applying them.
+        </p>
       </div>
 
-      {/* Chat Conversation History */}
-      <div className="roadmap-chat-box">
+      <div className="if-assistant-messages">
         {messages.length === 0 ? (
-          <div className="roadmap-chat-empty">
-            <p className="empty-prompt">Have questions or want to modify your plan?</p>
-            <div className="roadmap-chat-suggestions">
-              <button
-                type="button"
-                className="chip-btn"
-                onClick={(e) => onSendMessage(e, 'why is week 2 focused on auth?')}
-              >
-                <Icon name="help" size={12} />
-                Why is week 2 focused on auth?
-              </button>
-              <button
-                type="button"
-                className="chip-btn"
-                onClick={(e) => onSendMessage(e, 'simplify week 3')}
-              >
-                <Icon name="zap" size={12} />
-                Simplify week 3
-              </button>
-              <button
-                type="button"
-                className="chip-btn"
-                onClick={(e) => onSendMessage(e, 'can I use Vue instead of React?')}
-              >
-                <Icon name="refresh" size={12} />
-                Can I use Vue instead of React?
-              </button>
+          <div className="if-assistant-empty">
+            <p style={{ fontSize: '14px', color: 'var(--mu)' }}>
+              Try a question or adjustment:
+            </p>
+            <div className="if-assistant-suggestions">
+              {SUGGESTION_CHIPS.map((prompt) => (
+                <Chip key={prompt} onClick={(e) => onSendMessage(e, prompt)}>
+                  {prompt}
+                </Chip>
+              ))}
             </div>
           </div>
         ) : (
-          <div className="roadmap-chat-messages-list">
-            {messages.map((msg) => (
-              <div
-                key={msg.id}
-                className={`roadmap-chat-row ${
-                  msg.role === 'user' ? 'chat-row-user' : 'chat-row-assistant'
-                }`}
-              >
-                <div className="chat-avatar">
-                  {msg.role === 'user' ? 'You' : 'AI'}
-                </div>
-                <div className="chat-bubble-wrapper">
-                  <div className="chat-text-bubble">{msg.text}</div>
+          messages.map((msg) => (
+            <div
+              key={msg.id}
+              className={`if-assistant-row ${
+                msg.role === 'user' ? 'if-assistant-row--user' : ''
+              }`}
+            >
+              <div className="if-assistant-avatar" aria-hidden="true">
+                {msg.role === 'user' ? 'You' : 'AI'}
+              </div>
+              <div className="if-assistant-bubble-wrap">
+                <div className="if-assistant-bubble">{msg.text}</div>
 
-                  {/* Proposed Change Card if detected */}
-                  {msg.proposed_change && (
-                    <div
-                      className="proposed-change-card"
-                      id={`proposed-change-${msg.id}`}
-                    >
-                      <div className="proposed-change-top">
-                        <span className="proposed-badge">
-                          Proposed Change:{' '}
-                          {msg.proposed_change.section
-                            ? msg.proposed_change.section.replace('_', ' ').toUpperCase()
-                            : 'ROADMAP'}
-                        </span>
-                        {msg.applied ? (
-                          <span className="applied-pill">
-                            <Icon name="check" size={12} /> Applied to Roadmap
-                          </span>
-                        ) : (
-                          <button
-                            type="button"
-                            className="btn-primary btn-sm btn-apply-change"
-                            onClick={() => onApplyChange(msg.id, msg.proposed_change)}
-                            disabled={applyingChangeId === msg.id}
-                            id={`btn-apply-change-${msg.id}`}
-                          >
-                            {applyingChangeId === msg.id ? (
-                              <>
-                                <span className="btn-spinner" aria-hidden="true"></span>
-                                <span>Applying...</span>
-                              </>
-                            ) : (
-                              <>
-                                <Icon name="zap" size={12} />
-                                Apply this change
-                              </>
-                            )}
-                          </button>
-                        )}
-                      </div>
-                      {msg.proposed_change.summary && (
-                        <p className="proposed-summary">
-                          <strong>Summary:</strong> {msg.proposed_change.summary}
-                        </p>
+                {msg.proposed_change && (
+                  <div className="if-proposed-card" id={`proposed-change-${msg.id}`}>
+                    <div className="if-proposed-card__top">
+                      <Chip variant="accent">
+                        Proposed change:{' '}
+                        {msg.proposed_change.section
+                          ? msg.proposed_change.section.replace('_', ' ')
+                          : 'blueprint'}
+                      </Chip>
+                      {msg.applied ? (
+                        <Chip variant="success">
+                          <Icon name="check" size={12} />
+                          <span>Applied</span>
+                        </Chip>
+                      ) : (
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          onClick={() => onApplyChange(msg.id, msg.proposed_change)}
+                          disabled={applyingChangeId === msg.id}
+                          loading={applyingChangeId === msg.id}
+                          id={`btn-apply-change-${msg.id}`}
+                        >
+                          {applyingChangeId === msg.id ? 'Applying...' : 'Apply Change'}
+                        </Button>
                       )}
                     </div>
-                  )}
-                </div>
+                    {msg.proposed_change.summary && (
+                      <p style={{ fontSize: '13px', color: 'var(--mu)' }}>
+                        {msg.proposed_change.summary}
+                      </p>
+                    )}
+                  </div>
+                )}
               </div>
-            ))}
-          </div>
+            </div>
+          ))
         )}
 
         {isLoading && (
-          <div className="roadmap-chat-row chat-row-assistant">
-            <div className="chat-avatar">AI</div>
-            <div className="chat-text-bubble loading-bubble">
-              <span className="dot-pulse"></span>
-              <span>Analyzing roadmap and formulating response...</span>
+          <div className="if-assistant-row">
+            <div className="if-assistant-avatar" aria-hidden="true">
+              AI
             </div>
+            <div className="if-assistant-bubble">Analyzing blueprint and formulating response...</div>
           </div>
         )}
 
-        {error && (
-          <div className="error-banner">
-            <div className="error-text">
-              <Icon name="warning" size={14} /> {error}
-            </div>
-            {onClearError && (
-              <button
-                className="btn-retry"
-                type="button"
-                onClick={onClearError}
-              >
-                Dismiss
-              </button>
-            )}
-          </div>
-        )}
+        <ErrorState message={error} onDismiss={onClearError} />
       </div>
 
-      {/* Chat Input Bar */}
-      <form className="roadmap-chat-input-bar" onSubmit={onSendMessage}>
+      <form className="if-assistant-form" onSubmit={onSendMessage}>
+        <label htmlFor="roadmap-chat-input" className="sr-only">
+          Ask AI assistant
+        </label>
         <input
           type="text"
+          className="if-assistant-input"
           value={chatInput}
           onChange={(e) => setChatInput(e.target.value)}
-          placeholder="Ask a question or request a change (e.g. 'simplify week 3', 'can I use Vue instead?')..."
+          placeholder="Ask a question or request a change..."
           disabled={isLoading}
           id="roadmap-chat-input"
         />
-        <button
+        <Button
           type="submit"
-          className="btn-primary"
+          variant="primary"
           disabled={!chatInput.trim() || isLoading}
           id="btn-send-roadmap-chat"
         >
           Send
-        </button>
+        </Button>
       </form>
-    </div>
+    </Card>
   )
 }

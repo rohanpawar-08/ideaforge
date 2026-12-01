@@ -1,5 +1,8 @@
-import React, { useState, useRef, useEffect } from 'react'
+import React from 'react'
+import { Button } from '../common/Button'
+import { Card } from '../common/Card'
 import { Icon } from '../common/Icon'
+import '../../styles/components/DocumentActions.css'
 
 export function DocumentActions({
   onDownloadSrs,
@@ -8,130 +11,75 @@ export function DocumentActions({
   isGeneratingViva = false,
   onDownloadReadme,
   onDownloadPdf,
-  onPlanAnother,
 }) {
-  const [docsMenuOpen, setDocsMenuOpen] = useState(false)
-  const dropdownRef = useRef(null)
-
-  // Close documents menu on outside click
-  useEffect(() => {
-    const handleOutsideClick = (e) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target)) {
-        setDocsMenuOpen(false)
-      }
-    }
-    if (docsMenuOpen) {
-      document.addEventListener('mousedown', handleOutsideClick)
-    }
-    return () => {
-      document.removeEventListener('mousedown', handleOutsideClick)
-    }
-  }, [docsMenuOpen])
+  const docs = [
+    {
+      id: 'btn-download-pdf',
+      title: 'PDF',
+      desc: 'Printable project blueprint and implementation summary.',
+      icon: 'download',
+      actionLabel: 'Download',
+      onClick: onDownloadPdf,
+    },
+    {
+      id: 'btn-generate-readme',
+      title: 'README',
+      desc: 'Formatted README.md ready for your repository root.',
+      icon: 'file',
+      actionLabel: 'Download',
+      onClick: onDownloadReadme,
+    },
+    {
+      id: 'btn-doc-srs',
+      title: 'SRS',
+      desc: 'Academic IEEE-style Software Requirements Specification.',
+      icon: 'book',
+      actionLabel: 'Download',
+      onClick: onDownloadSrs,
+    },
+    {
+      id: 'btn-doc-synopsis',
+      title: 'Synopsis',
+      desc: 'Concise one-page executive project synopsis.',
+      icon: 'layers',
+      actionLabel: 'Download',
+      onClick: onDownloadSynopsis,
+    },
+    {
+      id: 'btn-doc-viva',
+      title: 'Viva questions',
+      desc: '10 to 15 interview and defense Q&As with model answers.',
+      icon: 'help',
+      actionLabel: isGeneratingViva ? 'Generating...' : 'Generate',
+      loading: isGeneratingViva,
+      disabled: isGeneratingViva,
+      onClick: onDownloadViva,
+    },
+  ]
 
   return (
-    <div className="roadmap-header-actions">
-      <div className="docs-dropdown-container" ref={dropdownRef}>
-        <button
-          type="button"
-          className="btn-secondary btn-sm btn-generate-docs"
-          onClick={() => setDocsMenuOpen((prev) => !prev)}
-          id="btn-generate-docs"
-          aria-haspopup="true"
-          aria-expanded={docsMenuOpen}
-          title="Generate project documents (SRS, Synopsis, Viva Questions)"
-        >
-          <Icon name="book" size={14} />
-          <span>📚 Generate Documents</span>
-          <span className={`docs-caret ${docsMenuOpen ? 'open' : ''}`}>▾</span>
-        </button>
-        {docsMenuOpen && (
-          <div className="docs-dropdown-menu" role="menu">
-            <button
-              type="button"
-              className="docs-dropdown-item"
-              onClick={() => {
-                setDocsMenuOpen(false)
-                onDownloadSrs()
-              }}
-              id="btn-doc-srs"
-              role="menuitem"
-            >
-              <span className="docs-item-badge">SRS</span>
-              <div className="docs-item-content">
-                <span className="docs-item-name">SRS Document</span>
-                <span className="docs-item-desc">Academic IEEE-style specification</span>
-              </div>
-            </button>
-            <button
-              type="button"
-              className="docs-dropdown-item"
-              onClick={() => {
-                setDocsMenuOpen(false)
-                onDownloadSynopsis()
-              }}
-              id="btn-doc-synopsis"
-              role="menuitem"
-            >
-              <span className="docs-item-badge">SYN</span>
-              <div className="docs-item-content">
-                <span className="docs-item-name">Synopsis</span>
-                <span className="docs-item-desc">Concise 1-page executive summary</span>
-              </div>
-            </button>
-            <button
-              type="button"
-              className="docs-dropdown-item"
-              onClick={() => {
-                setDocsMenuOpen(false)
-                onDownloadViva()
-              }}
-              disabled={isGeneratingViva}
-              id="btn-doc-viva"
-              role="menuitem"
-            >
-              <span className="docs-item-badge">{isGeneratingViva ? '...' : 'Q&A'}</span>
-              <div className="docs-item-content">
-                <span className="docs-item-name">
-                  {isGeneratingViva ? 'Generating with AI...' : 'Viva Questions'}
-                </span>
-                <span className="docs-item-desc">
-                  {isGeneratingViva
-                    ? 'Calling Groq LLM for 10-15 model Q&As'
-                    : '10-15 interview Q&As with model answers'}
-                </span>
-              </div>
-            </button>
+    <div className="if-docs-grid" id="project-documents-panel">
+      {docs.map((doc) => (
+        <Card key={doc.id} className="if-doc-card">
+          <div className="if-doc-card__top">
+            <div className="if-doc-card__icon" aria-hidden="true">
+              <Icon name={doc.icon} size={18} />
+            </div>
+            <h3 className="if-doc-card__title">{doc.title}</h3>
+            <p className="if-doc-card__desc">{doc.desc}</p>
           </div>
-        )}
-      </div>
-
-      <button
-        type="button"
-        className="btn-secondary btn-sm btn-generate-readme"
-        onClick={onDownloadReadme}
-        id="btn-generate-readme"
-        title="Generate and download README.md as a formatted file"
-      >
-        <Icon name="file" size={14} />
-        Generate README
-      </button>
-
-      <button
-        type="button"
-        className="btn-secondary btn-sm btn-download-pdf"
-        onClick={onDownloadPdf}
-        id="btn-download-pdf"
-        title="Download roadmap as a formatted PDF"
-      >
-        <Icon name="download" size={14} />
-        Download as PDF
-      </button>
-
-      {onPlanAnother && (
-        <button type="button" className="btn-secondary btn-sm" onClick={onPlanAnother}>
-          Plan Another Project
-        </button>
-      )}
+          <Button
+            variant="secondary"
+            id={doc.id}
+            loading={Boolean(doc.loading)}
+            disabled={Boolean(doc.disabled)}
+            onClick={doc.onClick}
+            icon={!doc.loading ? <Icon name={doc.icon} size={14} /> : null}
+          >
+            {doc.actionLabel}
+          </Button>
+        </Card>
+      ))}
     </div>
   )
 }

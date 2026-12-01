@@ -200,13 +200,9 @@ export function RoadmapPage({
               progress={progress}
               regeneratingSection={regeneratingSection}
               onRegenerateSection={onRegenerateSection}
-              onDownloadSrs={onDownloadSrs}
-              onDownloadSynopsis={onDownloadSynopsis}
-              onDownloadViva={onDownloadViva}
-              isGeneratingViva={isGeneratingViva}
               onDownloadReadme={onDownloadReadme}
               onDownloadPdf={onDownloadPdf}
-              onPlanAnother={onPlanAnother}
+              onSwitchToDocuments={() => setActiveProjectTab('documents')}
             />
           ) : (
             <>
@@ -280,20 +276,13 @@ export function RoadmapPage({
       )}
 
       {activeProjectTab === 'documents' && (
-        <div className="card documents-page-card" id="project-documents-panel">
-          <div className="card-header">
-            <div>
-              <span className="card-label">PROJECT DOCUMENTATION &amp; EXPORTS</span>
-              <h2 className="card-title">Academic &amp; Developer Deliverables</h2>
-            </div>
+        <div className="if-bp-stack view-fade">
+          <div className="if-page__header">
+            <h2 className="if-bp-header__title">Documents</h2>
+            <p className="if-page__subtitle">
+              Download developer deliverables and academic project documents.
+            </p>
           </div>
-          <p
-            className="card-description"
-            style={{ marginBottom: 'var(--space-5)', color: 'var(--color-text-muted)' }}
-          >
-            Export comprehensive SRS specifications, project synopsis reports, exam viva guides,
-            developer READMEs, and printable PDF roadmaps.
-          </p>
           <DocumentActions
             onDownloadSrs={onDownloadSrs}
             onDownloadSynopsis={onDownloadSynopsis}
@@ -301,7 +290,6 @@ export function RoadmapPage({
             isGeneratingViva={isGeneratingViva}
             onDownloadReadme={onDownloadReadme}
             onDownloadPdf={onDownloadPdf}
-            onPlanAnother={onPlanAnother}
           />
         </div>
       )}
