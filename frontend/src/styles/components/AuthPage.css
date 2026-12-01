@@ -1,0 +1,140 @@
+.if-auth-wrap {
+  max-width: 980px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.if-auth-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.if-auth-grid {
+  display: grid;
+  grid-template-columns: 1fr 440px;
+  gap: 40px;
+  align-items: start;
+}
+
+.if-auth-value {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding-top: 12px;
+}
+
+.if-auth-value__h1 {
+  font-family: var(--font-head);
+  font-size: clamp(28px, 3.6vw, 40px);
+  font-weight: 700;
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--tx);
+}
+
+.if-auth-value__sub {
+  font-size: 16px;
+  color: var(--mu);
+  line-height: 1.55;
+}
+
+.if-auth-points {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.if-auth-point {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  font-size: 15px;
+  color: var(--tx);
+  line-height: 1.5;
+}
+
+.if-auth-point__icon {
+  color: var(--ac);
+  margin-top: 3px;
+  flex-shrink: 0;
+}
+
+.if-auth-card {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.if-auth-card__title {
+  font-family: var(--font-head);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--tx);
+}
+
+.if-auth-card__desc {
+  font-size: 14px;
+  color: var(--mu);
+}
+
+.if-auth-form {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.if-auth-success {
+  padding: 12px 14px;
+  border-radius: var(--r-sm);
+  background-color: var(--ok-soft);
+  border: 1px solid var(--ok);
+  color: var(--ok);
+  font-size: 14px;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.if-auth-links {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line-soft);
+  font-size: 13px;
+  color: var(--mu);
+}
+
+.if-auth-link-btn {
+  background: transparent;
+  border: none;
+  color: var(--ac);
+  font-family: var(--font-ui);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: underline;
+}
+
+.if-auth-legal {
+  font-size: 12px;
+  color: var(--mu);
+  line-height: 1.5;
+}
+
+@media (max-width: 820px) {
+  .if-auth-grid {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .if-auth-value {
+    padding-top: 0;
+  }
+}

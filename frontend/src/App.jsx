@@ -3,6 +3,9 @@ import { useAuth } from './hooks/useAuth'
 import { useTheme } from './hooks/useTheme'
 import { useRoadmapProgress } from './hooks/useRoadmapProgress'
 import { AppShell } from './components/layout/AppShell'
+import { LandingPage } from './pages/LandingPage'
+import { SampleBlueprintPage } from './pages/SampleBlueprintPage'
+import { LegalPage } from './pages/LegalPage'
 import { AuthPage } from './pages/AuthPage'
 import { GeneratorPage } from './pages/GeneratorPage'
 import { ComparePage } from './pages/ComparePage'
@@ -47,6 +50,45 @@ function App() {
     handleSubmit: handleAuthSubmit,
     logout: rawLogout,
   } = useAuth()
+
+  // Public route tracking: '/' | '/auth' | '/sample' | '/terms' | '/privacy'
+  const [pathname, setPathname] = useState(() => {
+    try {
+      const p = window.location.pathname || '/'
+      const params = new URLSearchParams(window.location.search)
+      if (params.get('reset_token')) return '/auth'
+      return p
+    } catch {
+      return '/'
+    }
+  })
+
+  useEffect(() => {
+    const onPopState = () => {
+      setPathname(window.location.pathname || '/')
+    }
+    window.addEventListener('popstate', onPopState)
+    return () => window.removeEventListener('popstate', onPopState)
+  }, [])
+
+  const navigateTo = useCallback(
+    (path, nextAuthMode = null) => {
+      if (nextAuthMode) {
+        setAuthMode(nextAuthMode)
+        setAuthError(null)
+      }
+      try {
+        window.history.pushState({}, '', path)
+      } catch {
+        // ignore
+      }
+      setPathname(path)
+      if (typeof window !== 'undefined' && window.scrollTo) {
+        window.scrollTo({ top: 0, behavior: 'auto' })
+      }
+    },
+    [setAuthMode, setAuthError]
+  )
 
   // Navigation view state: 'generator' | 'history' | 'saved_roadmap'
   const [view, setView] = useState('generator')
@@ -615,19 +657,40 @@ function App() {
         onLogout: handleLogout,
       }}
     >
-      {!token ? (
-        <AuthPage
-          authMode={authMode}
-          setAuthMode={setAuthMode}
-          authEmail={authEmail}
-          setAuthEmail={setAuthEmail}
-          authPassword={authPassword}
-          setAuthPassword={setAuthPassword}
-          authLoading={authLoading}
-          authError={authError}
-          setAuthError={setAuthError}
-          onSubmit={handleAuthSubmit}
+      {pathname === '/sample' ? (
+        <SampleBlueprintPage
+          onNavigate={navigateTo}
+          theme={theme}
+          onToggleTheme={toggleTheme}
         />
+      ) : pathname === '/terms' ? (
+        <LegalPage type="terms" onNavigate={navigateTo} />
+      ) : pathname === '/privacy' ? (
+        <LegalPage type="privacy" onNavigate={navigateTo} />
+      ) : !token ? (
+        pathname === '/auth' ? (
+          <AuthPage
+            authMode={authMode}
+            setAuthMode={setAuthMode}
+            authEmail={authEmail}
+            setAuthEmail={setAuthEmail}
+            authPassword={authPassword}
+            setAuthPassword={setAuthPassword}
+            authLoading={authLoading}
+            authError={authError}
+            setAuthError={setAuthError}
+            onSubmit={handleAuthSubmit}
+            onNavigate={navigateTo}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
+        ) : (
+          <LandingPage
+            onNavigate={navigateTo}
+            theme={theme}
+            onToggleTheme={toggleTheme}
+          />
+        )
       ) : view === 'account' ? (
         <AccountPage
           token={token}
