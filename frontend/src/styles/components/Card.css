@@ -4,6 +4,14 @@
   border-radius: var(--r-lg);
   padding: 24px;
   color: var(--tx);
+  min-width: 0;
+  max-width: 100%;
+}
+
+@media (max-width: 600px) {
+  .if-card {
+    padding: 18px;
+  }
 }
 
 .if-card--interactive {

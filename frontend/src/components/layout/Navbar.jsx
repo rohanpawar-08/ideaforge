@@ -1,4 +1,4 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect, useRef } from 'react'
 import { Icon } from '../common/Icon'
 import { ProgressBar } from '../common/ProgressBar'
 import '../../styles/components/AppShell.css'
@@ -49,6 +49,46 @@ export function Navbar({
   onLogout,
 }) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
+  const drawerRef = useRef(null)
+  const menuBtnRef = useRef(null)
+
+  // Close mobile sheet on route/view change
+  useEffect(() => {
+    setMobileMenuOpen(false)
+  }, [view, generatorMode])
+
+  // Escape key & focus trap for mobile full-width sheet
+  useEffect(() => {
+    if (!mobileMenuOpen) return
+    const drawer = drawerRef.current
+    const focusables = drawer?.querySelectorAll(
+      'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )
+    const first = focusables?.[0]
+    const last = focusables?.[focusables.length - 1]
+    first?.focus()
+
+    const handleKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        setMobileMenuOpen(false)
+        menuBtnRef.current?.focus()
+        return
+      }
+      if (e.key === 'Tab' && focusables && focusables.length > 0) {
+        if (e.shiftKey && document.activeElement === first) {
+          e.preventDefault()
+          last?.focus()
+        } else if (!e.shiftKey && document.activeElement === last) {
+          e.preventDefault()
+          first?.focus()
+        }
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => document.removeEventListener('keydown', handleKeyDown)
+  }, [mobileMenuOpen])
 
   if (!token) {
     return null
@@ -191,11 +231,13 @@ export function Navbar({
             <Icon name={theme === 'dark' ? 'sun' : 'moon'} size={16} />
           </button>
           <button
+            ref={menuBtnRef}
             type="button"
             className="if-icon-btn"
             onClick={() => setMobileMenuOpen((prev) => !prev)}
             aria-label={mobileMenuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileMenuOpen}
+            aria-controls="mobile-nav-sheet"
           >
             <Icon name={mobileMenuOpen ? 'x' : 'menu'} size={18} />
           </button>
@@ -203,7 +245,14 @@ export function Navbar({
       </header>
 
       {mobileMenuOpen && (
-        <div className="if-mobile-drawer">
+        <div
+          ref={drawerRef}
+          id="mobile-nav-sheet"
+          className="if-mobile-drawer"
+          role="dialog"
+          aria-modal="true"
+          aria-label="Mobile navigation"
+        >
           {navItems}
           <UsageCard aiUsage={aiUsage} />
           {currentUserEmail && (

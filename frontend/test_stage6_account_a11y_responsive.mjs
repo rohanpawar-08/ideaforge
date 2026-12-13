@@ -29,8 +29,12 @@ assert(globalsCss.includes('outline: 2px solid var(--ac)'), 'Bug 11: focus ring 
 assert(globalsCss.includes('prefers-reduced-motion: reduce'), 'Bug 11: must respect prefers-reduced-motion')
 console.log('PASS: Bug 11 accessibility rules verified')
 
-// 3. Bug 12: Responsive
-assert(globalsCss.includes('overflow-x: clip'), 'Bug 12: prevent horizontal page scroll')
+// 3. Bug 12: Responsive root-cause containment (no overflow-x: hidden/clip band-aid)
+const buildCss = fs.readFileSync('src/styles/components/BuildView.css', 'utf-8')
+assert(!globalsCss.includes('overflow-x: hidden'), 'Must not hide page overflow with overflow-x: hidden')
+assert(globalsCss.includes('font-size: 16px'), 'Mobile inputs must be >= 16px to prevent iOS zoom')
+assert(buildCss.includes('max-height: 90dvh'), 'Drawer/modal must cap at 90dvh')
+assert(buildCss.includes('safe-area-inset-bottom'), 'Drawer/modal must include safe-area padding')
 console.log('PASS: Bug 12 responsive containment verified')
 
 // 4. Section 5: CSS cleanup

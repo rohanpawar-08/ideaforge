@@ -46,6 +46,14 @@ export function BlueprintViewer({
 }) {
   const [activeGroup, setActiveGroup] = useState('overview')
   const [expandedPhases, setExpandedPhases] = useState({ 0: true })
+  const bpMenuRef = React.useRef(null)
+
+  React.useEffect(() => {
+    const activeEl = bpMenuRef.current?.querySelector('[aria-current="true"]')
+    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }, [activeGroup])
 
   const data = blueprint?.data || blueprint || {}
   const summary = data.project_summary || {}
@@ -128,7 +136,7 @@ export function BlueprintViewer({
 
       {/* Left Vertical Section Menu + Right Content Cards */}
       <div className="if-bp-layout">
-        <nav className="if-bp-menu" aria-label="Blueprint sections">
+        <nav ref={bpMenuRef} className="if-bp-menu" aria-label="Blueprint sections">
           {BLUEPRINT_GROUPS.map((grp) => {
             const active = activeGroup === grp.id
             return (

@@ -35,6 +35,10 @@
   background-color: var(--s2);
   border-color: var(--line);
   color: var(--mu);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
 }
 
 button.if-chip {

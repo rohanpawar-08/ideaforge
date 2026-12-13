@@ -59,7 +59,7 @@
 
 .if-hero__h1 {
   font-family: var(--font-head);
-  font-size: clamp(40px, 7vw, 72px);
+  font-size: clamp(34px, 8vw, 72px);
   font-weight: 700;
   line-height: 1.02;
   letter-spacing: -0.035em;
@@ -232,5 +232,9 @@
   .if-grid-3,
   .if-grid-4 {
     grid-template-columns: 1fr;
+  }
+
+  .if-hero__ctas .if-btn {
+    width: 100%;
   }
 }

@@ -59,6 +59,17 @@ export function BuildView({
     }
   }, [selectedTask, progress?.notes])
 
+  useEffect(() => {
+    if (!selectedTask) return
+    const onKeyDown = (e) => {
+      if (e.key === 'Escape') {
+        setSelectedTask(null)
+      }
+    }
+    document.addEventListener('keydown', onKeyDown)
+    return () => document.removeEventListener('keydown', onKeyDown)
+  }, [selectedTask])
+
   const handleCycleStatus = (task) => {
     const current = task.status || 'todo'
     const next = NEXT_STATUS_MAP[current] || 'todo'

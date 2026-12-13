@@ -10,6 +10,13 @@ export function Tabs({
 }) {
   const listRef = useRef(null)
 
+  React.useEffect(() => {
+    const activeEl = listRef.current?.querySelector('[aria-selected="true"]')
+    if (activeEl && typeof activeEl.scrollIntoView === 'function') {
+      activeEl.scrollIntoView({ block: 'nearest', inline: 'nearest' })
+    }
+  }, [activeTab])
+
   const handleKeyDown = (e, index) => {
     const enabledTabs = tabs.filter((t) => !t.disabled)
     if (enabledTabs.length === 0) return

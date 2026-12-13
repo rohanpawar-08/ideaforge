@@ -274,6 +274,7 @@
   font-weight: 500;
   color: var(--tx);
   line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
 .if-task-row__title--done {
@@ -297,6 +298,105 @@
   border-left: 3px solid var(--ok);
 }
 
+/* Task Detail Drawer / Modal */
+.task-drawer-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  background-color: rgba(0, 0, 0, 0.65);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px 16px calc(16px + env(safe-area-inset-bottom));
+}
+
+.task-drawer-panel {
+  width: 100%;
+  max-width: 620px;
+  max-height: 90dvh;
+  overflow-y: auto;
+  background-color: var(--s1);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  padding: 24px 24px calc(24px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.task-drawer-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.drawer-header-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.task-drawer-body {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.task-drawer-title {
+  font-family: var(--font-head);
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--tx);
+  overflow-wrap: anywhere;
+}
+
+.task-status-switcher,
+.drawer-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.status-buttons-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.drawer-text {
+  font-size: 14px;
+  color: var(--mu);
+  line-height: 1.55;
+}
+
+.notes-header-row,
+.notes-actions-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.notes-textarea {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: var(--r-sm);
+  border: 1px solid var(--line);
+  background-color: var(--s2);
+  color: var(--tx);
+  font-family: var(--font-ui);
+  font-size: 14px;
+  resize: vertical;
+}
+
+.char-count-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--mu);
+}
+
 @media (max-width: 900px) {
   .if-build-row1 {
     grid-template-columns: 1fr;
@@ -308,11 +408,26 @@
     grid-template-columns: 1fr;
   }
 
+  .if-upnext-actions .if-btn {
+    width: 100%;
+  }
+
   .if-task-row {
     flex-wrap: wrap;
   }
 
   .if-task-row__meta {
     margin-left: 56px;
+  }
+
+  .task-drawer-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .task-drawer-panel {
+    border-bottom-left-radius: 0;
+    border-bottom-right-radius: 0;
+    padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
   }
 }
