@@ -639,6 +639,7 @@ def count_user_daily_events(db: Any, user_id: int, action: str) -> int:
             .filter(
                 models.AIUsageEvent.user_id == user_id,
                 models.AIUsageEvent.action == action,
+                models.AIUsageEvent.success.is_(True),
                 models.AIUsageEvent.created_at >= start_of_utc_day,
             )
             .scalar()
