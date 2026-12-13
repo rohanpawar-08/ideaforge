@@ -61,6 +61,17 @@
 
 ---
 
-## 3. Final Verification Summary
+## 3. Final Verification Summary (Step 7)
 
-*(To be completed in Step 7.)*
+### What Was Fixed
+1. **Mobile Responsive & Navigation (Step 1):** Removed `overflow-x: clip` band-aid; added `min-width: 0` and `overflow-wrap: anywhere` on flex/grid containers and inline mono chips; upgraded mobile `< 900px` drawer into a full-width focus-trapped sheet with Escape & route-change close; added `16px` mobile input font-size; added `90dvh` + safe-area padding + Escape close on task drawer; added active-tab `scrollIntoView`.
+2. **Known Bugs & Copy (Step 2):** Added V1 milestones normalization regression check alongside V2 4x2 phase-grouping test; replaced remaining `"roadmap"` user-facing strings and browser `alert()` export errors with `ErrorState` messages.
+3. **Security & Quota Bug Fix (Step 3):** Discovered and fixed `count_user_daily_events` in `backend/services/ai_service.py` counting `success=False` events against daily user quota; added `backend/test_security_data_freeze.py` verifying 401 guards, multi-user isolation, input-length limits, failed-AI quota preservation, single-use/expired reset tokens, export completeness, and cross-table account deletion.
+4. **WCAG AA Accessibility (Step 4):** Adjusted light-theme `--ac` to `#c24c0e` (`4.85:1` contrast with `#ffffff`, so all text pairs in both themes are `>= 4.5:1`); added `"Skip to main content"` link and `#main-content` target; added `<h1>` to `/sample`.
+5. **Performance & Code Splitting (Step 5):** Added `React.lazy` + `Suspense` for secondary pages and dynamic `import()` for PDF/README/SRS/Synopsis/Viva exports, reducing initial JS bundle from **759.91 kB** (`235.23 kB` gzip) to **206.86 kB** (`65.03 kB` gzip) with zero Vite chunk-size warnings.
+6. **Documentation (Step 6):** Updated root `README.md` (with CI badges, Mermaid diagram, Windows Python 3.12 setup, env table, design decisions) and added `docs/INTERVIEW_NOTES.md` and `docs/SMOKE_TEST.md`.
+
+### What Remains / Known Risks
+- **Manual mobile browser & live Groq verification:** Automated tests run against Node/Vite/TestClient with mocked LLM calls; run the manual phone checklist in `docs/SMOKE_TEST.md` against the live server before submission.
+- **In-memory rate limiting:** `slowapi` rate limits are per-process; if scaled beyond 1 Render instance, move to Redis.
+- **Placeholder task buttons:** `"Explain this task"` and `"Copy as prompt"` remain intentionally disabled with `"Soon"` chips per Feature Freeze.
