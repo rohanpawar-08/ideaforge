@@ -4,6 +4,7 @@ import { Card } from '../components/common/Card'
 import { ErrorState } from '../components/common/ErrorState'
 import { Field } from '../components/common/Field'
 import { Icon } from '../components/common/Icon'
+import { forgotPassword, resetPassword } from '../services/api'
 import '../styles/components/AuthPage.css'
 
 export function AuthPage({
@@ -49,7 +50,6 @@ export function AuthPage({
       setFlowErrorMessage('Please enter your email address.')
       return
     }
-    const { forgotPassword } = await import('../services/api')
     setFlowLoading(true)
     setFlowErrorMessage('')
     setFlowSuccessMessage('')
@@ -80,7 +80,6 @@ export function AuthPage({
       setFlowErrorMessage('Passwords do not match.')
       return
     }
-    const { resetPassword } = await import('../services/api')
     setFlowLoading(true)
     setFlowErrorMessage('')
     setFlowSuccessMessage('')

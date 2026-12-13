@@ -1,17 +1,11 @@
-import { useState, useRef, useEffect, useCallback } from 'react'
+import { useState, useRef, useEffect, useCallback, lazy, Suspense } from 'react'
 import { useAuth } from './hooks/useAuth'
 import { useTheme } from './hooks/useTheme'
 import { useRoadmapProgress } from './hooks/useRoadmapProgress'
 import { AppShell } from './components/layout/AppShell'
 import { LandingPage } from './pages/LandingPage'
-import { SampleBlueprintPage } from './pages/SampleBlueprintPage'
-import { LegalPage } from './pages/LegalPage'
-import { AuthPage } from './pages/AuthPage'
 import { GeneratorPage } from './pages/GeneratorPage'
-import { ComparePage } from './pages/ComparePage'
-import { HistoryPage } from './pages/HistoryPage'
-import { RoadmapPage } from './pages/RoadmapPage'
-import { AccountPage } from './pages/AccountPage'
+import { Card } from './components/common/Card'
 import {
   generatePlan,
   getRoadmaps,
@@ -23,14 +17,29 @@ import {
   generateViva,
   getAIUsage,
 } from './services/api'
-import { downloadRoadmapPdf } from './utils/exportPdf'
-import { downloadRoadmapReadme } from './utils/generateReadme'
-import {
-  downloadSrsDocument,
-  downloadSynopsisDocument,
-  downloadVivaDocument,
-} from './docsExport'
 import './App.css'
+
+const SampleBlueprintPage = lazy(() =>
+  import('./pages/SampleBlueprintPage').then((m) => ({ default: m.SampleBlueprintPage }))
+)
+const LegalPage = lazy(() =>
+  import('./pages/LegalPage').then((m) => ({ default: m.LegalPage }))
+)
+const AuthPage = lazy(() =>
+  import('./pages/AuthPage').then((m) => ({ default: m.AuthPage }))
+)
+const ComparePage = lazy(() =>
+  import('./pages/ComparePage').then((m) => ({ default: m.ComparePage }))
+)
+const HistoryPage = lazy(() =>
+  import('./pages/HistoryPage').then((m) => ({ default: m.HistoryPage }))
+)
+const RoadmapPage = lazy(() =>
+  import('./pages/RoadmapPage').then((m) => ({ default: m.RoadmapPage }))
+)
+const AccountPage = lazy(() =>
+  import('./pages/AccountPage').then((m) => ({ default: m.AccountPage }))
+)
 
 function App() {
   // Centralized Theme & Auth
@@ -542,19 +551,21 @@ function App() {
     }
   }
 
-  // Document Export Handlers
-  const handleDownloadPdf = () => {
+  // Document Export Handlers (lazy-loaded on demand)
+  const handleDownloadPdf = async () => {
     if (!roadmap) return
     try {
+      const { downloadRoadmapPdf } = await import('./utils/exportPdf')
       downloadRoadmapPdf(roadmap, roadmap.original_idea || idea)
     } catch {
       setRegenerateError('Could not generate the PDF export. Please try again.')
     }
   }
 
-  const handleDownloadReadme = () => {
+  const handleDownloadReadme = async () => {
     if (!roadmap) return
     try {
+      const { downloadRoadmapReadme } = await import('./utils/generateReadme')
       const md = downloadRoadmapReadme(roadmap, roadmap.original_idea || idea)
       if (typeof window !== 'undefined') {
         window.__lastGeneratedReadme = md
@@ -564,9 +575,10 @@ function App() {
     }
   }
 
-  const handleDownloadSrs = () => {
+  const handleDownloadSrs = async () => {
     if (!roadmap) return
     try {
+      const { downloadSrsDocument } = await import('./docsExport')
       const md = downloadSrsDocument(roadmap, roadmap.original_idea || idea)
       if (typeof window !== 'undefined') {
         window.__lastGeneratedSrs = md
@@ -576,9 +588,10 @@ function App() {
     }
   }
 
-  const handleDownloadSynopsis = () => {
+  const handleDownloadSynopsis = async () => {
     if (!roadmap) return
     try {
+      const { downloadSynopsisDocument } = await import('./docsExport')
       const md = downloadSynopsisDocument(roadmap, roadmap.original_idea || idea)
       if (typeof window !== 'undefined') {
         window.__lastGeneratedSynopsis = md
@@ -606,6 +619,7 @@ function App() {
         // Fallback to local viva generator when network call fails
       }
 
+      const { downloadVivaDocument } = await import('./docsExport')
       const md = downloadVivaDocument(roadmap, vivaData, roadmap.original_idea || idea)
       if (typeof window !== 'undefined') {
         window.__lastGeneratedViva = md
@@ -650,7 +664,8 @@ function App() {
         onLogout: handleLogout,
       }}
     >
-      {pathname === '/sample' ? (
+      <Suspense fallback={<Card><p style={{ color: 'var(--mu)' }}>Loading...</p></Card>}>
+        {pathname === '/sample' ? (
         <SampleBlueprintPage
           onNavigate={navigateTo}
           theme={theme}
@@ -770,7 +785,8 @@ function App() {
           onQuickPrompt={(prompt) => setIdea(prompt)}
           onRetry={handleRetry}
         />
-      )}
+        )}
+      </Suspense>
     </AppShell>
   )
 }
