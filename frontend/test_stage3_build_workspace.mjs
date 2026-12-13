@@ -121,6 +121,46 @@ assert(normalized.phases[0].tasks[0].note === 'Vite 5 ready', 'Task note not pre
 assert(normalized.next_task?.task_id === 't5', 'Next task should prioritize in_progress task t5')
 console.log('PASS: Bug 1 regression test (4 phases x 2 tasks = 8 total, no phase collapse)')
 
+// 1b. V1 Milestones Backward Compatibility Test
+const v1Blueprint = {
+  id: 7,
+  data: {
+    schema_version: 1,
+    milestones: [
+      { title: 'Week 1: Setup', tasks: ['Init repo', 'Setup DB'] },
+      { title: 'Week 2: Features', tasks: ['Build auth', 'Build UI'] },
+    ],
+  },
+}
+const v1ServerWs = {
+  total_tasks: 4,
+  done_tasks: 1,
+  phases: [
+    {
+      phase_order: 1,
+      phase_key: 'phase-1',
+      name: 'Week 1: Setup',
+      tasks: [
+        { task_id: 'v1-1', task: 'Init repo', status: 'done' },
+        { task_id: 'v1-2', task: 'Setup DB', status: 'todo' },
+      ],
+    },
+    {
+      phase_order: 2,
+      phase_key: 'phase-2',
+      name: 'Week 2: Features',
+      tasks: [
+        { task_id: 'v1-3', task: 'Build auth', status: 'todo' },
+        { task_id: 'v1-4', task: 'Build UI', status: 'todo' },
+      ],
+    },
+  ],
+}
+const v1Normalized = normalizeWorkspacePhases(v1Blueprint, v1ServerWs)
+assert(v1Normalized.phases.length === 2, 'V1 blueprint must normalize to 2 phases')
+assert(v1Normalized.total_tasks === 4 && v1Normalized.done_tasks === 1, 'V1 counts mismatch')
+console.log('PASS: V1 milestones backward compatibility verified')
+
 // 2. Verify BuildView & RoadmapPage structure
 const buildViewJsx = fs.readFileSync('src/components/workspace/BuildView.jsx', 'utf-8')
 const buildViewCss = fs.readFileSync('src/styles/components/BuildView.css', 'utf-8')

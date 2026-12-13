@@ -247,8 +247,7 @@ function App() {
       const data = await getRoadmaps(token, handleLogout)
       setHistoryRoadmaps(data)
     } catch (err) {
-      console.error('Error fetching roadmaps history:', err)
-      setHistoryError('Could not load past roadmaps. Please try again.')
+      setHistoryError('Could not load your projects. Please try again.')
     } finally {
       setIsLoadingHistory(false)
     }
@@ -281,8 +280,7 @@ function App() {
         console.warn('Could not save active roadmap to localStorage:', e)
       }
     } catch (err) {
-      console.error('Failed to load roadmap details:', err)
-      setHistoryError('Could not open the selected roadmap. Please try again.')
+      setHistoryError('Could not open the selected project. Please try again.')
     }
   }
 
@@ -319,7 +317,7 @@ function App() {
           ...prev,
           {
             role: 'assistant',
-            text: 'Your project roadmap is ready! Review your customized timeline below.',
+            text: 'Your project blueprint is ready.',
           },
         ])
       } else {
@@ -549,9 +547,8 @@ function App() {
     if (!roadmap) return
     try {
       downloadRoadmapPdf(roadmap, roadmap.original_idea || idea)
-    } catch (err) {
-      console.error('Failed to export roadmap as PDF:', err)
-      alert('Failed to generate PDF. Please try again.')
+    } catch {
+      setRegenerateError('Could not generate the PDF export. Please try again.')
     }
   }
 
@@ -562,9 +559,8 @@ function App() {
       if (typeof window !== 'undefined') {
         window.__lastGeneratedReadme = md
       }
-    } catch (err) {
-      console.error('Failed to export roadmap as README.md:', err)
-      alert('Failed to generate README. Please try again.')
+    } catch {
+      setRegenerateError('Could not generate README.md. Please try again.')
     }
   }
 
@@ -575,9 +571,8 @@ function App() {
       if (typeof window !== 'undefined') {
         window.__lastGeneratedSrs = md
       }
-    } catch (err) {
-      console.error('Failed to export SRS Document:', err)
-      alert('Failed to generate SRS document. Please try again.')
+    } catch {
+      setRegenerateError('Could not generate the SRS document. Please try again.')
     }
   }
 
@@ -588,9 +583,8 @@ function App() {
       if (typeof window !== 'undefined') {
         window.__lastGeneratedSynopsis = md
       }
-    } catch (err) {
-      console.error('Failed to export Synopsis:', err)
-      alert('Failed to generate Synopsis document. Please try again.')
+    } catch {
+      setRegenerateError('Could not generate the Synopsis document. Please try again.')
     }
   }
 
@@ -608,17 +602,16 @@ function App() {
       let vivaData = null
       try {
         vivaData = await generateViva(payload, token, handleLogout)
-      } catch (fetchErr) {
-        console.warn('Network call for viva questions failed; using fallback:', fetchErr)
+      } catch {
+        // Fallback to local viva generator when network call fails
       }
 
       const md = downloadVivaDocument(roadmap, vivaData, roadmap.original_idea || idea)
       if (typeof window !== 'undefined') {
         window.__lastGeneratedViva = md
       }
-    } catch (err) {
-      console.error('Failed to export Viva Questions:', err)
-      alert('Failed to generate Viva questions. Please try again.')
+    } catch {
+      setRegenerateError('Could not generate Viva questions. Please try again.')
     } finally {
       setIsGeneratingViva(false)
     }

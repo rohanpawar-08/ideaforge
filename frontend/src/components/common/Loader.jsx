@@ -45,9 +45,9 @@ export function RoadmapGeneratingCard() {
       <div className="roadmap-generating-header">
         <span className="btn-spinner generating-spinner"></span>
         <div className="generating-text-group">
-          <span className="generating-title">Synthesizing your full project roadmap...</span>
+          <span className="generating-title">Generating your project blueprint...</span>
           <span className="generating-subtitle">
-            Generating milestones, tech stack, and database schema
+            Building phases, tech stack, and database schema
           </span>
         </div>
       </div>
