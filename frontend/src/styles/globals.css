@@ -66,6 +66,23 @@ samp,
   outline-offset: 2px;
 }
 
+.if-skip-link {
+  position: absolute;
+  left: -9999px;
+  top: 8px;
+  z-index: 100;
+  padding: 10px 16px;
+  background-color: var(--ac);
+  color: var(--ac-ink);
+  font-weight: 600;
+  border-radius: var(--r-sm);
+  text-decoration: none;
+}
+
+.if-skip-link:focus {
+  left: 12px;
+}
+
 .sr-only {
   position: absolute;
   width: 1px;

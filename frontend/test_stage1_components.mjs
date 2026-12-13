@@ -59,7 +59,7 @@ const textPairs = [
   ['--tx on --s1 (light)', '#17191f', '#ffffff', 4.5],
   ['--mu on --bg (light)', '#5a6072', '#f7f6f3', 4.5],
   ['--mu on --s1 (light)', '#5a6072', '#ffffff', 4.5],
-  ['--ac-ink on --ac (light)', '#ffffff', '#e5611a', 3.0],
+  ['--ac-ink on --ac (light)', '#ffffff', '#c24c0e', 4.5],
 ]
 for (const [label, fg, bg, minRatio] of textPairs) {
   const ratio = contrastRatio(fg, bg)

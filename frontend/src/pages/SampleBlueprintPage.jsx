@@ -46,6 +46,13 @@ export function SampleBlueprintPage({ onNavigate, theme, onToggleTheme }) {
         </div>
       </div>
 
+      <header className="if-page__header">
+        <h1 className="if-page__title">Sample Project Blueprint</h1>
+        <p className="if-page__subtitle">
+          Read-only Execution Blueprint v2 example — no account required.
+        </p>
+      </header>
+
       <BlueprintViewer
         blueprint={SAMPLE_BLUEPRINT}
         originalIdea={SAMPLE_BLUEPRINT.original_idea}
